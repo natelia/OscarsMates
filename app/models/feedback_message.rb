@@ -1,8 +1,8 @@
 # A bug report or feature request sent through the feedback forms.
 # Admins read them in the app; nothing is e-mailed.
 class FeedbackMessage < ApplicationRecord
-  MIN_MESSAGE_LENGTH = 100
-  TOO_SHORT_MESSAGE = 'must be at least 100 characters long.'.freeze
+  MIN_MESSAGE_LENGTH = 20
+  TOO_SHORT_MESSAGE = 'must be at least 20 characters long.'.freeze
 
   belongs_to :user, optional: true
 

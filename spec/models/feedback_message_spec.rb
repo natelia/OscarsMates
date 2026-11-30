@@ -38,11 +38,15 @@ RSpec.describe FeedbackMessage, type: :model do
       expect(feedback.errors[:email]).to include('does not look like an e-mail address')
     end
 
-    it 'is invalid with a message shorter than 100 characters' do
+    it 'is valid with a message of exactly 20 characters' do
+      expect(build(:feedback_message, message: 'a' * 20)).to be_valid
+    end
+
+    it 'is invalid with a message shorter than 20 characters' do
       feedback = build(:feedback_message, message: 'short')
 
       expect(feedback).not_to be_valid
-      expect(feedback.errors[:message]).to include('must be at least 100 characters long.')
+      expect(feedback.errors[:message]).to include('must be at least 20 characters long.')
     end
 
     it 'is invalid without a message' do
