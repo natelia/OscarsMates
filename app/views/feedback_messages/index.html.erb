@@ -1,0 +1,37 @@
+<main class="feedback-page">
+  <div class="container mx-auto px-4 py-8">
+    <h1 class="page-title mb-0">Feedback</h1>
+    <p class="mt-3 text-sm text-slate-600">Bug reports and feature requests from the forms, newest first.</p>
+
+    <% if @feedback_messages.any? %>
+      <div class="mt-8 space-y-4">
+        <% @feedback_messages.each do |feedback| %>
+          <article class="card-oscar p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="stat-badge">
+                <i data-lucide="<%= feedback.bug_report? ? 'bug' : 'lightbulb' %>"></i>
+                <span><strong><%= feedback.kind.humanize %></strong></span>
+              </span>
+              <time class="text-xs text-slate-500" datetime="<%= feedback.created_at.iso8601 %>">
+                <%= feedback.created_at.strftime('%-d %b %Y, %H:%M') %>
+              </time>
+            </div>
+
+            <p class="mt-4 whitespace-pre-wrap text-slate-700"><%= feedback.message %></p>
+
+            <p class="mt-4 text-sm text-slate-600">
+              From <%= mail_to feedback.email, feedback.email, class: "text-oscar-gold hover:underline" %>
+              <% if feedback.user %>
+                (<%= link_to feedback.user.name, user_path(feedback.user), class: "text-oscar-gold hover:underline" %>)
+              <% end %>
+            </p>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <div class="empty-state mt-8">
+        <p>No feedback yet. Messages from the "Report bug" and "Request a feature" forms will show up here.</p>
+      </div>
+    <% end %>
+  </div>
+</main>

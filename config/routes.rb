@@ -47,4 +47,7 @@ Rails.application.routes.draw do
   post 'report-bug', to: 'feedback#submit_bug'
   get 'request-feature', to: 'feedback#request_feature', as: :request_feature
   post 'request-feature', to: 'feedback#submit_feature'
+
+  # Feedback messages, for admins
+  resources :feedback_messages, only: :index
 end
