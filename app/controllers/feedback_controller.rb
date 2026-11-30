@@ -1,46 +1,39 @@
+# FeedbackController receives bug reports and feature requests from the
+# feedback forms and stores them for the admins to read. Nothing is e-mailed.
 class FeedbackController < ApplicationController
   before_action :check_rate_limit, only: %i[submit_bug submit_feature]
 
-  def report_bug
-    @feedback_type = 'Report a bug'
-  end
+  def report_bug; end
 
-  def request_feature
-    @feedback_type = 'Request a feature'
-  end
+  def request_feature; end
 
   def submit_bug
-    send_feedback('Bug Report')
+    submit(:bug_report)
   end
 
   def submit_feature
-    send_feedback('Feature Request')
+    submit(:feature_request)
   end
 
   private
 
-  def send_feedback(subject_prefix)
-    email = params[:email]
-    message = params[:message]
+  def submit(kind)
+    feedback = FeedbackMessage.new(kind: kind, email: feedback_email, message: params[:message], user: current_user)
 
-    if message.length < 100
-      flash[:alert] = 'Message must be at least 100 characters long.'
+    unless feedback.save
+      flash[:alert] = feedback.errors.full_messages.join(' ')
       redirect_back_or_to(root_path) and return
     end
-
-    # Send email
-    FeedbackMailer.send_feedback(
-      email: email,
-      message: message,
-      subject: subject_prefix,
-      user_name: current_user&.name
-    ).deliver_later
 
     # Store timestamp in session
     session[:last_feedback_sent_at] = Time.current.to_i
 
     flash[:notice] = 'Thank you for your feedback! We\'ll review it shortly.'
     redirect_to root_path
+  end
+
+  def feedback_email
+    current_user&.email || params[:email]
   end
 
   def check_rate_limit
