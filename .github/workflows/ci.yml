@@ -71,7 +71,7 @@ jobs:
           path: tmp/rspec_results.xml
 
       - name: Upload coverage
-        uses: codecov/codecov-action@v4
+        uses: codecov/codecov-action@v7
         if: always()
         with:
           files: ./coverage/.resultset.json
