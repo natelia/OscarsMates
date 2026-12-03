@@ -12,6 +12,8 @@ class User < ApplicationRecord
   has_many :favorites, dependent: :destroy
   has_many :favorite_movies, through: :favorites, source: :movie
   has_many :user_picks, dependent: :destroy
+  # Feedback stays for the admins after the account is gone
+  has_many :feedback_messages, dependent: :nullify
 
   # Users that the current user is following
   has_many :follows, foreign_key: :follower_id, dependent: :destroy
