@@ -9,7 +9,7 @@ RSpec.describe 'Categories', type: :request do
 
   describe 'GET /:year/categories' do
     it 'counts down to the ceremony date of that edition' do
-      create(:ceremony, year: 2027, nominations_date: Date.new(2027, 1, 21), ceremony_date: Date.new(2027, 3, 14))
+      create(:ceremony, year: 2027, ceremony_date: Date.new(2027, 3, 14))
       travel_to Time.zone.local(2027, 3, 1)
 
       get '/2027/categories'
@@ -19,7 +19,7 @@ RSpec.describe 'Categories', type: :request do
     end
 
     it 'says the ceremony was held for a past edition' do
-      create(:ceremony, year: 2026, nominations_date: Date.new(2026, 1, 22), ceremony_date: Date.new(2026, 3, 15))
+      create(:ceremony, year: 2026, ceremony_date: Date.new(2026, 3, 15))
       create(:nomination, movie: movie, category: category, year: 2026)
 
       get '/2026/categories'

@@ -47,7 +47,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_150000) do
 
   create_table "ceremonies", force: :cascade do |t|
     t.integer "year", null: false
-    t.date "nominations_date"
     t.date "ceremony_date", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false

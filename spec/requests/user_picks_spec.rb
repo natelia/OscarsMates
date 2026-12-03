@@ -9,7 +9,7 @@ RSpec.describe 'UserPicks', type: :request do
   let!(:nomination) { create(:nomination, movie: movie, category: category, year: 2027) }
 
   before do
-    create(:ceremony, year: 2027, nominations_date: Date.new(2027, 1, 21), ceremony_date: Date.new(2027, 3, 14))
+    create(:ceremony, year: 2027, ceremony_date: Date.new(2027, 3, 14))
     travel_to Time.zone.local(2027, 2, 1)
   end
 
