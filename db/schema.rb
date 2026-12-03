@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_151636) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_150000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -61,6 +61,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_151636) do
     t.datetime "updated_at", null: false
     t.index ["movie_id"], name: "index_favorites_on_movie_id"
     t.index ["user_id"], name: "index_favorites_on_user_id"
+  end
+
+  create_table "feedback_messages", force: :cascade do |t|
+    t.integer "kind", null: false
+    t.string "email", null: false
+    t.text "message", null: false
+    t.integer "user_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_feedback_messages_on_user_id"
   end
 
   create_table "follows", force: :cascade do |t|
@@ -149,6 +159,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_151636) do
   add_foreign_key "characterizations", "movies"
   add_foreign_key "favorites", "movies"
   add_foreign_key "favorites", "users"
+  add_foreign_key "feedback_messages", "users", on_delete: :nullify
   add_foreign_key "follows", "users", column: "followed_id"
   add_foreign_key "follows", "users", column: "follower_id"
   add_foreign_key "nominations", "categories"
