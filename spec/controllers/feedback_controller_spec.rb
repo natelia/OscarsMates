@@ -1,12 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe FeedbackController, type: :controller do
-  include ActiveJob::TestHelper
-
-  before do
-    ActiveJob::Base.queue_adapter = :test
-    clear_enqueued_jobs
-  end
+  let(:message) { 'a' * 100 }
 
   describe 'GET #report_bug' do
     it 'returns a successful response' do
@@ -26,39 +21,67 @@ RSpec.describe FeedbackController, type: :controller do
 
   describe 'POST #submit_bug' do
     it 'rejects messages shorter than 100 characters' do
-      post :submit_bug, params: { email: 'test@example.com', message: 'short' }
+      expect do
+        post :submit_bug, params: { email: 'test@example.com', message: 'short' }
+      end.not_to change(FeedbackMessage, :count)
 
       expect(response).to redirect_to(root_path)
       expect(flash[:alert]).to eq('Message must be at least 100 characters long.')
-      expect(enqueued_jobs).to be_empty
+      expect(session[:last_feedback_sent_at]).to be_nil
     end
 
-    it 'enqueues feedback email and stores rate limit timestamp' do
-      message = 'a' * 100
+    it 'rejects a malformed e-mail address' do
+      post :submit_bug, params: { email: 'not-an-e-mail', message: message }
 
+      expect(FeedbackMessage.count).to be_zero
+      expect(flash[:alert]).to include('does not look like an e-mail address')
+    end
+
+    it 'stores the bug report and the rate limit timestamp' do
       expect do
         post :submit_bug, params: { email: 'test@example.com', message: message }
-      end.to have_enqueued_mail(FeedbackMailer, :send_feedback).with(
-        email: 'test@example.com',
-        message: message,
-        subject: 'Bug Report',
-        user_name: nil
-      )
+      end.to change(FeedbackMessage, :count).by(1)
 
+      feedback = FeedbackMessage.last
+      expect(feedback.kind).to eq('bug_report')
+      expect(feedback.email).to eq('test@example.com')
+      expect(feedback.message).to eq(message)
+      expect(feedback.user).to be_nil
       expect(response).to redirect_to(root_path)
       expect(flash[:notice]).to eq("Thank you for your feedback! We'll review it shortly.")
       expect(session[:last_feedback_sent_at]).to be_present
     end
 
-    it 'rate limits repeated submissions' do
+    it 'stores the signed-in user and their e-mail' do
+      user = create(:user)
+      session[:user_id] = user.id
+
+      post :submit_bug, params: { email: 'someone-else@example.com', message: message }
+
+      expect(FeedbackMessage.last.user).to eq(user)
+      expect(FeedbackMessage.last.email).to eq(user.email)
+    end
+  end
+
+  describe 'POST #submit_feature' do
+    it 'stores a feature request' do
+      post :submit_feature, params: { email: 'test@example.com', message: message }
+
+      expect(FeedbackMessage.last.kind).to eq('feature_request')
+    end
+  end
+
+  describe 'rate limiting' do
+    it 'rejects a second message within five minutes' do
       session[:last_feedback_sent_at] = Time.current.to_i - 60
       request.env['HTTP_REFERER'] = '/report-bug'
 
-      post :submit_bug, params: { email: 'test@example.com', message: 'a' * 100 }
+      expect do
+        post :submit_bug, params: { email: 'test@example.com', message: message }
+      end.not_to change(FeedbackMessage, :count)
 
       expect(response).to redirect_to('/report-bug')
       expect(flash[:alert]).to include('Please wait')
-      expect(enqueued_jobs).to be_empty
     end
   end
 end
