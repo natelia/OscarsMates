@@ -6,6 +6,8 @@ class FeedbackMessage < ApplicationRecord
 
   belongs_to :user, optional: true
 
+  scope :newest_first, -> { order(created_at: :desc) }
+
   enum :kind, { bug_report: 0, feature_request: 1 }, validate: true
 
   validates :kind, presence: true
