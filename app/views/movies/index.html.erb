@@ -412,24 +412,21 @@
   </div>
 <% end %>
 
-<%# Footer - Temporarily hidden %>
-<footer class="footer" style="display: none; background-color: var(--oscar-gold-dark); margin-top: 120px;">
-  <div class="footer-content">
-    <%# Left column - All links %>
-    <div class="footer-links">
-      <%= link_to "Report bug", report_bug_path, class: "footer-link" %>
-      <%= link_to "Request a feature", request_feature_path, class: "footer-link" %>
-      <%= link_to "GitHub", "https://github.com/natelia/OscarsMates", class: "footer-link", target: "_blank", rel: "noopener noreferrer" %>
+<footer class="footer">
+  <div class="footer-content container mx-auto px-4">
+    <%# Brand: the hands logo %>
+    <div class="footer-brand">
+      <%= image_tag 'logo_hands_h-01.svg', alt: 'Oscars Mates', class: 'footer-brand-logo' %>
     </div>
 
-    <%# Center - Logo %>
-    <div class="footer-logo">
-      <%= image_tag 'logo_hands_h-01.svg', alt: 'Oscars Mates Logo', class: 'h-64 w-auto' %>
-    </div>
-
-    <%# Right column - Bubble image %>
-    <div class="footer-bubble">
-      <%= image_tag 'love.svg', alt: 'Love what we do', class: 'footer-bubble-image' %>
+    <%# Links and copyright %>
+    <div class="footer-menu">
+      <nav class="footer-links">
+        <%= link_to "Report bug", report_bug_path, class: "footer-link" %>
+        <%= link_to "Request a feature", request_feature_path, class: "footer-link" %>
+        <%= link_to "GitHub", "https://github.com/natelia/OscarsMates", class: "footer-link", target: "_blank", rel: "noopener noreferrer" %>
+      </nav>
+      <p class="footer-note">&copy; <%= Date.current.year %> OscarsMates</p>
     </div>
   </div>
 </footer>
