@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
   static targets = ["message", "submit", "count"];
+  static values = { minLength: Number };
 
   connect() {
     this.checkLength();
@@ -11,7 +12,7 @@ export default class extends Controller {
     const length = this.messageTarget.value.length;
     this.countTarget.textContent = length;
 
-    if (length >= 100) {
+    if (length >= this.minLengthValue) {
       this.submitTarget.disabled = false;
       this.submitTarget.classList.remove("opacity-50", "cursor-not-allowed");
     } else {

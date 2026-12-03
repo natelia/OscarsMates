@@ -1,6 +1,8 @@
 # FeedbackController receives bug reports and feature requests from the
 # feedback forms and stores them for the admins to read. Nothing is e-mailed.
 class FeedbackController < ApplicationController
+  RATE_LIMIT_SECONDS = 60
+
   before_action :check_rate_limit, only: %i[submit_bug submit_feature]
 
   def report_bug; end
@@ -38,10 +40,10 @@ class FeedbackController < ApplicationController
 
   def check_rate_limit
     last_sent_at = session[:last_feedback_sent_at]
-    return unless last_sent_at && (Time.current.to_i - last_sent_at) < 300
+    return unless last_sent_at && (Time.current.to_i - last_sent_at) < RATE_LIMIT_SECONDS
 
-    time_left = 300 - (Time.current.to_i - last_sent_at)
-    flash[:alert] = "Please wait #{(time_left / 60.0).ceil} more minute(s) before sending another message."
+    time_left = RATE_LIMIT_SECONDS - (Time.current.to_i - last_sent_at)
+    flash[:alert] = "Please wait #{time_left} more second(s) before sending another message."
     redirect_back_or_to(root_path) and return
   end
 end

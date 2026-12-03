@@ -7,7 +7,7 @@
         Have an idea to make OscarsMates better? We'd love to hear it!
       </div>
 
-      <%= form_with(url: request_feature_path, method: :post, local: true, class: "mt-8 space-y-4", data: { controller: "feedback-form" }) do |f| %>
+      <%= form_with(url: request_feature_path, method: :post, local: true, class: "mt-8 space-y-4", data: { controller: "feedback-form", feedback_form_min_length_value: FeedbackMessage::MIN_MESSAGE_LENGTH }) do |f| %>
         <div>
           <%= f.label :email, "Your e-mail" %>
           <% if current_user %>
@@ -21,7 +21,7 @@
           <%= f.label :message, "How can we help you?" %>
           <%= f.text_area :message, rows: 8, required: true, class: "mt-2 w-full", placeholder: "How can we help you?", data: { feedback_form_target: "message", action: "input->feedback-form#checkLength" } %>
           <div class="mt-1 text-xs text-slate-500" data-feedback-form-target="counter">
-            <span data-feedback-form-target="count">0</span> / 100 characters minimum
+            <span data-feedback-form-target="count">0</span> / <%= FeedbackMessage::MIN_MESSAGE_LENGTH %> characters minimum
           </div>
           <div class="mt-2 text-xs text-slate-600">
             If you need to attach an image, use <%= link_to "imgur.com", "https://imgur.com", target: "_blank", rel: "noopener noreferrer", class: "text-oscar-gold hover:underline" %> or <%= link_to "google drive", "https://drive.google.com", target: "_blank", rel: "noopener noreferrer", class: "text-oscar-gold hover:underline" %> with permissions to see for everybody.

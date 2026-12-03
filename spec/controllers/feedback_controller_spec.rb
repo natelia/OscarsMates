@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe FeedbackController, type: :controller do
-  let(:message) { 'a' * 100 }
+  let(:message) { 'a' * 20 }
 
   describe 'GET #report_bug' do
     it 'returns a successful response' do
@@ -20,14 +20,20 @@ RSpec.describe FeedbackController, type: :controller do
   end
 
   describe 'POST #submit_bug' do
-    it 'rejects messages shorter than 100 characters' do
+    it 'rejects messages shorter than 20 characters' do
       expect do
         post :submit_bug, params: { email: 'test@example.com', message: 'short' }
       end.not_to change(FeedbackMessage, :count)
 
       expect(response).to redirect_to(root_path)
-      expect(flash[:alert]).to eq('Message must be at least 100 characters long.')
+      expect(flash[:alert]).to eq('Message must be at least 20 characters long.')
       expect(session[:last_feedback_sent_at]).to be_nil
+    end
+
+    it 'accepts a message of exactly 20 characters' do
+      expect do
+        post :submit_bug, params: { email: 'test@example.com', message: 'a' * 20 }
+      end.to change(FeedbackMessage, :count).by(1)
     end
 
     it 'rejects a malformed e-mail address' do
@@ -72,8 +78,8 @@ RSpec.describe FeedbackController, type: :controller do
   end
 
   describe 'rate limiting' do
-    it 'rejects a second message within five minutes' do
-      session[:last_feedback_sent_at] = Time.current.to_i - 60
+    it 'rejects a second message within a minute' do
+      session[:last_feedback_sent_at] = Time.current.to_i - 30
       request.env['HTTP_REFERER'] = '/report-bug'
 
       expect do
