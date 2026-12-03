@@ -39,9 +39,7 @@ class UserPicksController < ApplicationController
   end
 
   def check_picking_allowed
-    # Allow picking until the ceremony date
-    ceremony_date = Date.new(params[:year].to_i, 3, 15)
-    return unless Time.zone.today > ceremony_date
+    return if Ceremony.for(params[:year]).picking_open?
 
     render json: { success: false, errors: ['Picking is closed after the ceremony'] }, status: :forbidden
   end
