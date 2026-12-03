@@ -33,8 +33,8 @@ class CategoriesController < ApplicationController
 
     # Summary statistics
     @total_nominees = Movie.joins(:nominations).where(nominations: { year: current_year }).distinct.count
-    @ceremony_date = Date.new(current_year, 3, 15)
-    @days_until_ceremony = (@ceremony_date - Time.zone.today).to_i
+    @ceremony = Ceremony.for(current_year)
+    @days_until_ceremony = @ceremony.days_until
     @categories_count = @categories.count - @user_picks.count
   end
 

@@ -14,7 +14,15 @@
           </div>
           <div class="stat-badge">
             <i data-lucide="calendar"></i>
-            <span>Days until ceremony: <strong><%= @days_until_ceremony %></strong></span>
+            <span>
+              <% if @days_until_ceremony.positive? %>
+                Ceremony in <strong><%= @days_until_ceremony %> <%= 'day'.pluralize(@days_until_ceremony) %></strong> (<%= @ceremony.ceremony_date.strftime('%-d %b %Y') %>)
+              <% elsif @days_until_ceremony.negative? %>
+                Ceremony held on <strong><%= @ceremony.ceremony_date.strftime('%-d %b %Y') %></strong>
+              <% else %>
+                Ceremony <strong>today</strong>
+              <% end %>
+            </span>
           </div>
           <div class="stat-badge">
             <i data-lucide="trophy"></i>
@@ -69,7 +77,7 @@
           <% category_movies = @category_movies[category.id] || [] %>
           <% if category_movies.any? %>
             <% user_pick = @user_picks[category.id] %>
-            <% picking_allowed = Date.today <= Date.new(current_year, 3, 15) %>
+            <% picking_allowed = @ceremony.picking_open? %>
             <div id="category-<%= category.id %>"
                  class="category-row"
                  data-controller="category-pick"
