@@ -23,7 +23,7 @@ class SessionsController < ApplicationController
   private
 
   def authenticate_user
-    User.find_by(email: params[:email])&.authenticate(params[:password])
+    User.authenticate(params[:email], params[:password])
   end
 
   def remember_user(user)

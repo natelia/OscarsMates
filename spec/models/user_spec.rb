@@ -20,6 +20,30 @@ RSpec.describe User, type: :model do
     expect(user).not_to be_valid
   end
 
+  describe 'email' do
+    it 'rejects an address that differs only by letter case' do
+      create(:user, email: 'me@example.com')
+      duplicate = described_class.new(name: 'Duplicate', email: 'ME@EXAMPLE.COM', password: 'password123')
+
+      expect(duplicate).not_to be_valid
+      expect(duplicate.errors[:email]).to include('has already been taken')
+    end
+
+    it 'rejects an address that differs only by an invisible character' do
+      create(:user, email: 'me@example.com')
+      duplicate = described_class.new(name: 'Duplicate', email: "me@example.com\u00a0", password: 'password123')
+
+      expect(duplicate.save).to be(false)
+      expect(duplicate.errors[:email]).to include('has already been taken')
+    end
+
+    it 'stores the address in lower case and without invisible characters' do
+      user = described_class.create!(name: 'Me', email: " \u200bMe@Example.com\u00a0", password: 'password123')
+
+      expect(user.reload.email).to eq('me@example.com')
+    end
+  end
+
   describe '#reviews_for_year' do
     let(:movie1) { create(:movie) }
     let(:movie2) { create(:movie) }
