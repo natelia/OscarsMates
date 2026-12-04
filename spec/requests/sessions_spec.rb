@@ -20,6 +20,20 @@ RSpec.describe 'Sessions', type: :request do
         expect(session[:user_id]).to eq(user.id)
       end
 
+      it 'logs in with the address typed in another case' do
+        post create_session_path, params: { email: user.email.upcase, password: 'password123' }
+
+        expect(response).to have_http_status(:redirect)
+        expect(session[:user_id]).to eq(user.id)
+      end
+
+      it 'ignores an invisible character typed into the address' do
+        post create_session_path, params: { email: "#{user.email}\u00a0", password: 'password123' }
+
+        expect(response).to have_http_status(:redirect)
+        expect(session[:user_id]).to eq(user.id)
+      end
+
       it 'sets an httponly remember-me cookie when Remember me is checked' do
         post create_session_path, params: { email: user.email, password: 'password123', remember_me: '1' }
 

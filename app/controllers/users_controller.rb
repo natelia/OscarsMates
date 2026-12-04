@@ -2,6 +2,8 @@
 # viewing user details, editing user profiles, and deleting users. It ensures
 # that only authenticated and authorized users can perform certain actions.
 class UsersController < ApplicationController
+  rescue_from ActiveRecord::RecordNotUnique, with: :render_taken_email
+
   before_action :require_year, only: %i[stats timeline]
   before_action :require_signin, except: %i[new create]
   before_action :require_correct_user, only: %i[edit update destroy destroy_avatar]
@@ -114,6 +116,12 @@ class UsersController < ApplicationController
   end
 
   private
+
+  # The slower of two requests with the same address gets the message of any duplicate.
+  def render_taken_email(_exception = nil)
+    @user.errors.add(:email, 'has already been taken')
+    render action_name == 'create' ? :new : :edit, status: :unprocessable_content
+  end
 
   def require_correct_user
     @user = User.find(params.expect(:id))
