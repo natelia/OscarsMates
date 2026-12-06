@@ -3815,17 +3815,13 @@ input[type="search"]:-webkit-autofill:active {
   transform: translateY(-4px);
 }
 
-/* ===================================
-   Lucide Icons
-   Lucide swaps each <i data-lucide> for an svg with Tailwind's w-5 h-5, 20px.
-   The placeholder gets the same box in rem, so the page keeps its height from
-   the first layout. In em it was 18px, every icon grew by 2px once the script
-   ran, and a refresh restored the scroll position into a shorter page.
-   =================================== */
+/* =================================== */
+/* Lucide Icons */
+/* =================================== */
 i[data-lucide] {
   display: inline-block;
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.25em;
+  height: 1.25em;
   vertical-align: middle;
 }
 
