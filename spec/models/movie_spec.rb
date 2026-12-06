@@ -40,6 +40,49 @@ RSpec.describe Movie, type: :model do
     end
   end
 
+  describe '#set_nominated_categories' do
+    let(:best_picture) { create(:category, :best_picture) }
+    let(:best_director) { create(:category, :best_director) }
+    let(:best_actor) { create(:category, :best_actor) }
+
+    it 'builds one nomination per category with the given year for a new movie' do
+      movie = build(:movie)
+      movie.set_nominated_categories([best_picture.id, best_director.id], year: 2027)
+      movie.save!
+
+      expect(movie.nominations.order(:category_id).pluck(:category_id, :year))
+        .to contain_exactly([best_director.id, 2027], [best_picture.id, 2027])
+    end
+
+    it 'gives a new category the given year and keeps the year of a nomination that stays' do
+      movie = create(:movie)
+      create(:nomination, movie: movie, category: best_picture, year: 2026)
+
+      movie.set_nominated_categories([best_picture.id, best_actor.id], year: 2027)
+
+      expect(movie.nominations.order(:category_id).pluck(:category_id, :year))
+        .to contain_exactly([best_actor.id, 2027], [best_picture.id, 2026])
+    end
+
+    it 'removes the nominations of categories that are no longer listed' do
+      movie = create(:movie)
+      create(:nomination, movie: movie, category: best_picture, year: 2026)
+      create(:nomination, movie: movie, category: best_director, year: 2026)
+
+      movie.set_nominated_categories([best_picture.id], year: 2027)
+
+      expect(movie.nominations.pluck(:category_id)).to contain_exactly(best_picture.id)
+    end
+
+    it 'ignores the blank id the form sends for an empty list' do
+      movie = build(:movie)
+      movie.set_nominated_categories(['', ''], year: 2027)
+      movie.save!
+
+      expect(movie.nominations).to be_empty
+    end
+  end
+
   describe '#average_stars' do
     it 'calculates average from rated reviews only' do
       create(:review, movie: movie, stars: 8)
