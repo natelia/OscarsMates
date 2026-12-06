@@ -58,6 +58,19 @@ class Movie < ApplicationRecord
     slug
   end
 
+  # Each listed category becomes one nomination for that year. A nomination that
+  # already exists keeps its own year; a category missing from the list loses its nomination.
+  def set_nominated_categories(category_ids, year:)
+    category_ids = Array(category_ids).map(&:to_i).reject(&:zero?)
+
+    nominations.where.not(category_id: category_ids).destroy_all
+    listed = nominations.where(category_id: category_ids).pluck(:category_id)
+    (category_ids - listed).each do |category_id|
+      nomination = nominations.build(category_id: category_id, year: year)
+      nomination.save! if persisted?
+    end
+  end
+
   def streaming_services_array
     where_to_watch.to_s.split(',').map(&:strip).compact_blank
   end
