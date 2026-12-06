@@ -2,9 +2,6 @@
 <html lang="en">
   <head>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <%# Set before anything loads: Chrome restores the scroll position on a refresh unless
-        this is manual by then. Turbo restores positions on back and forward itself. %>
-    <script>history.scrollRestoration = "manual";</script>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
