@@ -114,6 +114,17 @@ RSpec.describe 'Movies', type: :request do
 
         expect(response).to have_http_status(:redirect)
       end
+
+      it 'nominates the new movie in the selected year' do
+        other_category = create(:category)
+        ticked = [category.id.to_s, other_category.id.to_s, '']
+
+        post '/2027/movies', params: valid_params.deep_merge(movie: { category_ids: ticked })
+
+        created = Movie.find_by!(title: 'New Movie')
+        expect(created.nominations.order(:category_id).pluck(:category_id, :year))
+          .to contain_exactly([category.id, 2027], [other_category.id, 2027])
+      end
     end
   end
 
@@ -136,6 +147,28 @@ RSpec.describe 'Movies', type: :request do
       }
 
       expect(response).to redirect_to(movie_path(movie, year: 2025))
+    end
+
+    it 'nominates a newly ticked category in the selected year and keeps the year of a nomination that stays' do
+      other_category = create(:category)
+      ticked = [category.id.to_s, other_category.id.to_s, '']
+
+      patch "/2027/movies/#{movie.slug}", params: { movie: { category_ids: ticked } }
+
+      expect(movie.nominations.reload.order(:category_id).pluck(:category_id, :year))
+        .to contain_exactly([category.id, 2025], [other_category.id, 2027])
+    end
+
+    it 'removes the nomination of an unticked category' do
+      patch "/2027/movies/#{movie.slug}", params: { movie: { category_ids: [''] } }
+
+      expect(movie.nominations.reload).to be_empty
+    end
+
+    it 'leaves the nominations alone when the request has no category_ids' do
+      patch "/2027/movies/#{movie.slug}", params: { movie: { runtime: movie.runtime + 1 } }
+
+      expect(movie.nominations.reload.pluck(:year)).to contain_exactly(2025)
     end
   end
 end
