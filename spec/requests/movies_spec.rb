@@ -27,6 +27,26 @@ RSpec.describe 'Movies', type: :request do
 
         expect(response).to have_http_status(:ok)
       end
+
+      it 'does not congratulate when the year has no movies' do
+        get '/2027/movies'
+
+        expect(response.body).not_to include('Congratulations')
+      end
+
+      it 'does not congratulate while a movie of the year is unwatched' do
+        get '/2025/movies'
+
+        expect(response.body).not_to include('Congratulations')
+      end
+
+      it 'congratulates when every movie of the year is watched' do
+        create(:review, user: user, movie: movie, stars: 9)
+
+        get '/2025/movies'
+
+        expect(response.body).to include('Congratulations')
+      end
     end
   end
 

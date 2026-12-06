@@ -30,7 +30,7 @@ class MoviesController < ApplicationController
     @all_movies_watched = if current_user
                             watched = current_user.watched_movies_count_for_year(current_year)
                             total = Movie.for_year(current_year).count
-                            watched == total
+                            total.positive? && watched == total
                           else
                             false
                           end
