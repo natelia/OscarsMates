@@ -40,12 +40,14 @@ RSpec.describe 'Movies', type: :request do
         expect(response.body).not_to include('Search movies')
         expect(response.body).not_to include('Unwatched')
         expect(response.body).not_to include('All Categories')
+        expect(response.body).not_to include('0 left')
       end
 
-      it 'says the year has no films yet, whatever filter the address carries' do
+      it 'points to the latest year that has films' do
         get '/2027/movies', params: { filter_by: 'unwatched' }
 
-        expect(response.body).to include('No films have been added for 2027 yet')
+        expect(response.body).to include('No films for 2027 yet')
+        expect(response.body).to include('Browse 2025')
         expect(response.body).not_to include("You've watched everything")
         expect(response.body).not_to include('Clear Filters')
       end

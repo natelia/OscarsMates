@@ -4,7 +4,7 @@
   <div class="container mx-auto px-4 py-8">
 
     <%# User Stats %>
-    <% if current_user && @user_stats %>
+    <% if current_user && @user_stats && @year_has_movies %>
       <div class="user-stats-section">
         <h3 class="user-stats-title">Watched</h3>
 
@@ -222,6 +222,19 @@
           </div>
         <% end %>
       </div>
+    <% elsif !@year_has_movies %>
+    <%# Empty year: nothing to watch, so point to the latest year that has films %>
+     <div class="empty-state">
+      <div class="empty-icon">
+        <%= image_tag 'popcorn-clink.svg', class: 'empty-state-svg' %>
+      </div>
+      <h3>No films for <%= current_year %> yet</h3>
+      <p>The nominees show up here as soon as they are added.</p>
+      <% latest_year = Movie.available_years.first %>
+      <% if latest_year %>
+        <%= link_to "Browse #{latest_year}", movies_path(year: latest_year), class: 'btn-oscar' %>
+      <% end %>
+    </div>
     <% else %>
     <%# Empty State %>
      <div class="empty-state">
@@ -236,9 +249,7 @@
       </div>
       <h3>No movies found</h3>
       <p>
-        <% if !@year_has_movies %>
-          No films have been added for <%= current_year %> yet.
-        <% elsif params[:query].present? %>
+        <% if params[:query].present? %>
           No results for "<%= params[:query] %>". Try a different search.
         <% elsif params[:filter_by] == 'unwatched' %>
           You've watched everything! Amazing!
@@ -246,8 +257,7 @@
           You haven't watched any movies yet. Start watching!
         <% end %>
       </p>
-        <% filters_active = params[:query].present? || params[:filter_by].present? || params[:category_id].present? %>
-        <% if @year_has_movies && filters_active %>
+        <% if params[:query].present? || params[:filter_by].present? || params[:category_id].present? %>
           <%= link_to movies_path(year: current_year), class: "btn-clear-filters" do %>
             <i data-lucide="x" class="text-muted"></i> Clear Filters
           <% end %>
