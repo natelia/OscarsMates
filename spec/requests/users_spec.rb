@@ -75,5 +75,48 @@ RSpec.describe 'Users', type: :request do
 
       expect(session[:user_id]).to eq(User.last.id)
     end
+
+    it 'does not create a second account for the same address in another case' do
+      post users_path, params: valid_params
+      post users_path, params: valid_params.deep_merge(user: { email: 'NEWUSER@EXAMPLE.COM' })
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include('has already been taken')
+      expect(User.where('LOWER(email) = ?', 'newuser@example.com').count).to eq(1)
+    end
+
+    it 'reports a taken address instead of a server error when two sign-ups race' do
+      racer = lambda do |user|
+        User.insert_all([{ name: 'Racer', email: user.email, session_token: SecureRandom.hex(12), admin: false,
+                           created_at: Time.current, updated_at: Time.current }])
+      end
+      User.set_callback(:create, :before, racer)
+
+      post users_path, params: valid_params
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include('has already been taken')
+    ensure
+      User.skip_callback(:create, :before, racer)
+    end
+  end
+
+  describe 'PATCH /users/:id' do
+    before { sign_in(user) }
+
+    it 'reports a taken address instead of a server error when a change to it races another account' do
+      racer = lambda do |_user|
+        User.insert_all([{ name: 'Racer', email: 'new@example.com', session_token: SecureRandom.hex(12), admin: false,
+                           created_at: Time.current, updated_at: Time.current }])
+      end
+      User.set_callback(:update, :before, racer)
+
+      patch user_path(user), params: { user: { name: user.name, email: 'new@example.com' } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include('has already been taken')
+    ensure
+      User.skip_callback(:update, :before, racer)
+    end
   end
 end

@@ -4,6 +4,8 @@ class User < ApplicationRecord
   has_secure_token :session_token
   has_one_attached :avatar
 
+  before_validation :normalize_email
+
   AVATAR_CONTENT_TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
   AVATAR_MAX_SIZE = 5.megabytes
 
@@ -32,6 +34,19 @@ class User < ApplicationRecord
   # allow_nil keeps profile updates (blank password) valid
   validates :password, length: { minimum: 8 }, allow_nil: true
 
+  # Control and separator characters have no place in an address, and some of
+  # them are invisible: a no-break space or a zero-width space would let
+  # "me@example.com " pass as a second account.
+  def self.normalize_email(email)
+    email.to_s.gsub(/[\p{C}\p{Z}]/, '').downcase
+  end
+
+  # Sign-in lookup: the address is compared without regard to letter case, and
+  # invisible characters typed at the keyboard are ignored, as at sign-up.
+  def self.authenticate(email, password)
+    find_by('LOWER(email) = ?', normalize_email(email))&.authenticate(password)
+  end
+
   def reviews_for_year(year)
     reviews.joins(movie: :nominations)
            .where(nominations: { year: year })
@@ -48,6 +63,10 @@ class User < ApplicationRecord
   end
 
   private
+
+  def normalize_email
+    self.email = self.class.normalize_email(email)
+  end
 
   def acceptable_avatar
     return unless avatar.attached?
