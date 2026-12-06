@@ -43,7 +43,8 @@
       </div>
     <% end %>
 
-    <%# Toolbar %>
+    <%# Toolbar. Nothing to filter, search or sort on a year without films. %>
+    <% if @year_has_movies %>
     <div class="toolbar">
       <%# Filter Pill Group - Far Left %>
       <% if current_user.present? %>
@@ -200,6 +201,7 @@
         </div>
       <% end %>
     </div>
+    <% end %>
 
     <%# Celebration %>
     <div data-controller="confetti" data-confetti-enabled-value="<%= @all_movies_watched %>">
@@ -234,7 +236,9 @@
       </div>
       <h3>No movies found</h3>
       <p>
-        <% if params[:query].present? %>
+        <% if !@year_has_movies %>
+          No films have been added for <%= current_year %> yet.
+        <% elsif params[:query].present? %>
           No results for "<%= params[:query] %>". Try a different search.
         <% elsif params[:filter_by] == 'unwatched' %>
           You've watched everything! Amazing!
@@ -242,7 +246,8 @@
           You haven't watched any movies yet. Start watching!
         <% end %>
       </p>
-        <% if params[:query].present? || params[:filter_by].present? || params[:category_id].present? %>
+        <% filters_active = params[:query].present? || params[:filter_by].present? || params[:category_id].present? %>
+        <% if @year_has_movies && filters_active %>
           <%= link_to movies_path(year: current_year), class: "btn-clear-filters" do %>
             <i data-lucide="x" class="text-muted"></i> Clear Filters
           <% end %>
@@ -258,8 +263,8 @@
   </button>
 </main>
 
-<%# Mobile Sort Modal - Always Light Mode %>
-<% if current_user.present? %>
+<%# Mobile Sort Modal - Always Light Mode. Skipped, with the toolbar, on a year without films. %>
+<% if current_user.present? && @year_has_movies %>
   <div id="sort-modal" class="hs-overlay hidden w-full h-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto pointer-events-none">
     <div class="hs-overlay-open:mt-7 hs-overlay-open:opacity-100 hs-overlay-open:duration-500 mt-0 opacity-0 ease-out transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto min-h-[calc(100%-3.5rem)] flex items-center">
       <div class="w-full max-w-md mx-auto flex flex-col bg-white border border-gray-200 shadow-lg rounded-xl pointer-events-auto">
