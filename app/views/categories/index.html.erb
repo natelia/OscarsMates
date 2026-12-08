@@ -76,8 +76,8 @@
     <% if @categories.any? %>
       <div class="categories-list">
         <% @categories.each do |category| %>
-          <% category_movies = @category_movies[category.id] || [] %>
-          <% if category_movies.any? %>
+          <% category_nominations = @category_nominations[category.id] || [] %>
+          <% if category_nominations.any? %>
             <% user_pick = @user_picks[category.id] %>
             <% picking_allowed = @ceremony.picking_open? %>
             <div id="category-<%= category.id %>"
@@ -96,7 +96,7 @@
                     <h2 class="category-title"><%= category.name %></h2>
                   </div>
                 </div>
-                <p class="text-base text-muted m-0 category-count-text"><%= pluralize(category_movies.count, 'nomination') %></p>
+                <p class="text-base text-muted m-0 category-count-text"><%= pluralize(category_nominations.count, 'nomination') %></p>
                 <div class="category-pick-info">
                   <% if current_user %>
                     <p class="text-base text-muted m-0 category-count-text">
@@ -118,13 +118,14 @@
 
               <!-- Movies grid column (8/12 columns) -->
               <div class="category-movies-column">
-                <% category_movies.each do |movie| %>
+                <% category_nominations.each do |nomination| %>
+                  <% movie = nomination.movie %>
                   <div class="category-movie-card <%= 'selected-pick' if user_pick&.movie_id == movie.id %>"
                        data-category-pick-target="movieCard"
                        data-movie-id="<%= movie.id %>"
                        data-action="click->category-pick#selectMovie"
                        style="cursor: <%= picking_allowed && current_user ? 'pointer' : 'default' %>">
-                    <%= render 'movies/movie_card', movie: movie, review: @user_reviews[movie.id], pick_count: @pick_counts[[category.id, movie.id]] || 0 %>
+                    <%= render 'movies/movie_card', movie: movie, review: @user_reviews[movie.id], nominee: nomination.nominee, pick_count: @pick_counts[[category.id, movie.id]] || 0 %>
                   </div>
                 <% end %>
               </div>

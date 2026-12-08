@@ -10,16 +10,18 @@ class CategoriesController < ApplicationController
     @user_reviews = current_user ? current_user.reviews.index_by(&:movie_id) : {}
     @user_picks = current_user ? current_user.user_picks.where(year: current_year).index_by(&:category_id) : {}
 
-    # Preload movies by category for the current year to prevent N+1 queries
-    # Keep duplicates - a movie with multiple nominations in the same category should appear multiple times
+    # Preload the nominations by category for the current year to prevent N+1 queries.
+    # Keep duplicates: a film with two nominees in one category appears twice, once per name
     nominations = Nomination.where(year: current_year, category_id: @categories.select(:id))
                             .includes(movie: :reviews)
-    @category_movies = nominations.group_by(&:category_id).transform_values do |noms|
-      movies = noms.map(&:movie)
-      next movies if params[:query].blank?
+    @category_nominations = nominations.group_by(&:category_id).transform_values do |noms|
+      next noms if params[:query].blank?
 
       query_lower = params.expect(:query).downcase
-      movies.select { |m| m.title.downcase.include?(query_lower) || m.english_title&.downcase&.include?(query_lower) }
+      noms.select do |nomination|
+        titles = [nomination.movie.title, nomination.movie.english_title].compact
+        titles.any? { |title| title.downcase.include?(query_lower) }
+      end
     end
 
     # Get pick counts per category/movie from users the current user follows

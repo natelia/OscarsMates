@@ -8,6 +8,17 @@ RSpec.describe 'Categories', type: :request do
   let!(:nomination) { create(:nomination, movie: movie, category: category, year: 2027) }
 
   describe 'GET /:year/categories' do
+    it 'lists who is nominated under the film for the awards that name a person' do
+      best_actor = create(:category, :best_actor)
+      create(:nomination, movie: movie, category: best_actor, year: 2027, name: 'Cillian Murphy')
+      nomination.update!(name: movie.title)
+
+      get '/2027/categories'
+
+      expect(response.body).to include('movie-card-nominee" title="Cillian Murphy">Cillian Murphy</p>')
+      expect(response.body).not_to include("movie-card-nominee\" title=\"#{movie.title}")
+    end
+
     it 'shows the empty-year message when the year has no films' do
       get '/2026/categories'
 
