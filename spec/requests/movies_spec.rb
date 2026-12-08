@@ -27,6 +27,51 @@ RSpec.describe 'Movies', type: :request do
 
         expect(response).to have_http_status(:ok)
       end
+
+      it 'does not congratulate when the year has no movies' do
+        get '/2027/movies'
+
+        expect(response.body).not_to include('Congratulations')
+      end
+
+      it 'hides the filters, the search and the sorting when the year has no movies' do
+        get '/2027/movies'
+
+        expect(response.body).not_to include('Search movies')
+        expect(response.body).not_to include('Unwatched')
+        expect(response.body).not_to include('All Categories')
+        expect(response.body).not_to include('0 left')
+      end
+
+      it 'points to the latest year that has films' do
+        get '/2027/movies', params: { filter_by: 'unwatched' }
+
+        expect(response.body).to include('No films for 2027 yet')
+        expect(response.body).to include('Browse 2025')
+        expect(response.body).not_to include("You've watched everything")
+        expect(response.body).not_to include('Clear Filters')
+      end
+
+      it 'keeps the toolbar when a search finds nothing in a year with movies' do
+        get '/2025/movies', params: { query: 'no such film' }
+
+        expect(response.body).to include('Search movies')
+        expect(response.body).to include('No results for')
+      end
+
+      it 'does not congratulate while a movie of the year is unwatched' do
+        get '/2025/movies'
+
+        expect(response.body).not_to include('Congratulations')
+      end
+
+      it 'congratulates when every movie of the year is watched' do
+        create(:review, user: user, movie: movie, stars: 9)
+
+        get '/2025/movies'
+
+        expect(response.body).to include('Congratulations')
+      end
     end
   end
 
