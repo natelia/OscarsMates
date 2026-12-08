@@ -21,7 +21,9 @@ module OscarsMates
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # The app counts "today" in Polish time: the countdown and the picking
+    # deadline end at midnight here, not an hour earlier in UTC.
+    config.time_zone = 'Warsaw'
     # config.eager_load_paths << Rails.root.join("extras")
 
     # Add services to autoload paths
