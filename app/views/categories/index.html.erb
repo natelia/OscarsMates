@@ -4,6 +4,8 @@
   <div class="container mx-auto px-4 py-8">
     <div class="categories-header">
       <h1 class="page-title mb-0">Nominations</h1>
+      <%= render 'shared/empty_year' if empty_year? %>
+      <% unless empty_year? %>
 
       <!-- Summary Statistics and Actions Row -->
       <div class="categories-stats-actions flex flex-col gap-3 md:flex-row md:items-center md:justify-between mt-3">
@@ -148,6 +150,7 @@
         <% end %>
       </div>
     <% end %>
+    <% end # unless empty_year? %>
   </div>
 
   <%# Back to Top %>

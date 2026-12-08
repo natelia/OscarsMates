@@ -3,6 +3,8 @@
     <%# Header %>
     <div class="ranking-header">
       <h1 class="page-title mb-0">Ranking</h1>
+      <%= render 'shared/empty_year' if empty_year? %>
+      <% unless empty_year? %>
 
       <%# Summary Statistics %>
       <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between mt-3">
@@ -135,6 +137,7 @@
         <% end %>
       </div>
     <% end %>
+    <% end # unless empty_year? %>
   </div>
 
   <%# Back to Top %>

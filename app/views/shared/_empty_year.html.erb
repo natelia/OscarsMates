@@ -1,0 +1,14 @@
+<%# A year opened before its films were added. Nothing to filter, rate or rank yet,
+    so every year page shows this instead of a message about filters or mates. %>
+<div class="empty-state">
+  <div class="empty-icon">
+    <%= image_tag 'popcorn-clink.svg', class: 'empty-state-svg' %>
+  </div>
+  <h3>No films for <%= current_year %> yet</h3>
+  <p>The nominees show up here as soon as they are added.</p>
+  <% if latest_year_with_films && latest_year_with_films != current_year %>
+    <%= link_to "Browse #{latest_year_with_films}",
+                url_for(controller: controller_name, action: action_name, year: latest_year_with_films),
+                class: 'btn-oscar' %>
+  <% end %>
+</div>

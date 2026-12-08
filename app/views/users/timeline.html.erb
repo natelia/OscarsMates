@@ -10,6 +10,8 @@
     <div id="timeline-reviews" class="space-y-4">
       <%= render "users/timeline_reviews", reviews: @mates_reviews, page: @page, year: current_year %>
     </div>
+  <% elsif empty_year? %>
+    <%= render 'shared/empty_year' %>
   <% else %>
     <p class="text-center text-sm text-slate-500">No reviews from your mates yet.</p>
   <% end %>

@@ -20,6 +20,8 @@
 
       <nav class="main-nav hidden lg:!flex" id="mainNav" data-menu-target="nav">
         <% selected_year = current_year || default_year %>
+        <%# From a year without films, the menu leads to the latest year that has some %>
+        <% menu_year = empty_year? && latest_year_with_films ? latest_year_with_films : selected_year %>
 
         <ul class="nav-links">
           <% if available_years.any? %>
@@ -35,9 +37,9 @@
               </ul>
             </li>
           <% end %>
-          <li><%= link_to "Ranking", users_path, class: "nav-link" %></li>
-          <li><%= link_to "Timeline", timeline_users_path(year: selected_year), class: "nav-link" %></li>
-          <li><%= link_to "Nominations", categories_path(year: selected_year), class: "nav-link" %></li>
+          <li><%= link_to "Ranking", users_path(year: menu_year), class: "nav-link" %></li>
+          <li><%= link_to "Timeline", timeline_users_path(year: menu_year), class: "nav-link" %></li>
+          <li><%= link_to "Nominations", categories_path(year: menu_year), class: "nav-link" %></li>
         </ul>
 
         <div class="header-actions">
