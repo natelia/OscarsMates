@@ -12,15 +12,15 @@ class CategoriesController < ApplicationController
 
     # Preload the nominations by category for the current year to prevent N+1 queries.
     # Keep duplicates: a film with two nominees in one category appears twice, once per name
-    nominations = Nomination.where(year: current_year, category_id: @categories.select(:id))
-                            .includes(movie: :reviews)
-    @category_nominations = nominations.group_by(&:category_id).transform_values do |noms|
-      next noms if params[:query].blank?
+    @category_nominations = Nomination.where(year: current_year, category_id: @categories.select(:id))
+                                      .includes(movie: :reviews)
+                                      .group_by(&:category_id).transform_values do |nominations|
+      next nominations if params[:query].blank?
 
-      query_lower = params.expect(:query).downcase
-      noms.select do |nomination|
+      search_text = params.expect(:query).downcase
+      nominations.select do |nomination|
         titles = [nomination.movie.title, nomination.movie.english_title].compact
-        titles.any? { |title| title.downcase.include?(query_lower) }
+        titles.any? { |title| title.downcase.include?(search_text) }
       end
     end
 
