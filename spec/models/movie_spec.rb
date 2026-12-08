@@ -100,6 +100,26 @@ RSpec.describe Movie, type: :model do
       movie.set_nominated_categories([best_actor.id], year: 2027)
       expect(movie.nominations.pluck(:name)).to eq(['Cillian Murphy'])
     end
+
+    it 'adds a nomination for each extra typed value' do
+      movie = create(:movie)
+      create(:nomination, movie: movie, category: best_actor, year: 2026, name: 'Sean Penn')
+
+      movie.set_nominated_categories([best_actor.id], year: 2027,
+                                                      names: { best_actor.id => ['Sean Penn', 'Benicio del Toro'] })
+
+      expect(movie.nominations.order(:id).pluck(:name, :year)).to eq([['Sean Penn', 2026], ['Benicio del Toro', 2027]])
+    end
+
+    it 'leaves a nomination as it is when its field is empty' do
+      movie = create(:movie)
+      create(:nomination, movie: movie, category: best_actor, year: 2026, name: 'Sean Penn')
+      create(:nomination, movie: movie, category: best_actor, year: 2026, name: 'Benicio del Toro')
+
+      movie.set_nominated_categories([best_actor.id], year: 2027, names: { best_actor.id => ['', 'Benicio del Toro'] })
+
+      expect(movie.nominations.order(:id).pluck(:name)).to eq(['Sean Penn', 'Benicio del Toro'])
+    end
   end
 
   describe '#average_stars' do

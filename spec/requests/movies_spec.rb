@@ -191,6 +191,16 @@ RSpec.describe 'Movies', type: :request do
 
         expect(Movie.find_by!(title: 'New Movie').nominations.pluck(:name)).to eq(['Cillian Murphy'])
       end
+
+      it 'stores two typed values as two nominations' do
+        info = { category.id => ['Sean Penn', 'Benicio del Toro'] }
+        post '/2027/movies', params: valid_params.deep_merge(
+          movie: { category_ids: [category.id.to_s, ''], nomination_names: info }
+        )
+
+        expect(Movie.find_by!(title: 'New Movie').nominations.pluck(:name)).to contain_exactly('Sean Penn',
+                                                                                               'Benicio del Toro')
+      end
     end
   end
 
