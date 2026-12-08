@@ -17,7 +17,7 @@
     "nodemon": "^3.1.0",
     "postcss": "^8.4.38",
     "postcss-flexbugs-fixes": "^5.0.2",
-    "postcss-import": "^16.1.0",
+    "postcss-import": "^17.0.1",
     "postcss-nested": "^9.0.1",
     "preline": "^2.4.1",
     "stimulus-confetti": "^1.0.1",
