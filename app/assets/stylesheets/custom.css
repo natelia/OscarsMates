@@ -427,11 +427,11 @@ a {
 
 /* A year without films: the message, then the footer. The panel takes only the
    room the message needs; on a tall screen the footer stays at the bottom. */
-.movies-page--empty {
+.movies-page-empty {
   min-height: 0;
 }
 
-body:has(.movies-page--empty) {
+body:has(.movies-page-empty) {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
