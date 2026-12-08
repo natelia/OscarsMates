@@ -32,7 +32,6 @@ class Movie < ApplicationRecord
   validates :rating, presence: true, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 10 }
   validates :url, presence: true
   validates :picture_url, presence: true
-  validate :new_nominees_are_named
 
   scope :for_year, lambda { |year|
     joins(:nominations).where(nominations: { year: year }).distinct
@@ -57,6 +56,26 @@ class Movie < ApplicationRecord
 
   def to_param
     slug
+  end
+
+  # Each listed category becomes one nomination for that year, with the typed
+  # additional info in `names`, by category id. A nomination that already exists
+  # keeps its own year and takes the typed info; nothing typed leaves it as it is.
+  # A category missing from the list loses its nomination.
+  def set_nominated_categories(category_ids, year:, names: {})
+    category_ids = Array(category_ids).map(&:to_i).reject(&:zero?)
+    names = names.to_h.transform_keys(&:to_s)
+
+    nominations.where.not(category_id: category_ids).destroy_all
+    listed = nominations.where(category_id: category_ids)
+    listed.order(:id).group_by(&:category_id).each_value do |category_nominations|
+      typed = names[category_nominations.first.category_id.to_s]
+      category_nominations.first.update!(name: typed) if typed.present?
+    end
+    (category_ids - listed.pluck(:category_id)).each do |category_id|
+      nomination = nominations.build(category_id: category_id, year: year, name: names[category_id.to_s].presence)
+      nomination.save! if persisted?
+    end
   end
 
   def streaming_services_array
@@ -88,16 +107,5 @@ class Movie < ApplicationRecord
 
   def set_slug
     self.slug = title.parameterize
-  end
-
-  # A new nomination for an award that names a person needs a name. Existing
-  # nominations without one stay valid, so old rows can still be edited. Reads
-  # the nominations prepared in memory and does not load the association.
-  def new_nominees_are_named
-    nominations.target.select(&:new_record?).each do |nomination|
-      next if nomination.name.present? || !nomination.category&.needs_nominee?
-
-      errors.add(:base, "#{nomination.category.name}: type who is nominated")
-    end
   end
 end

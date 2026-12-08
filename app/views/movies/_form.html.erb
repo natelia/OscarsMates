@@ -9,7 +9,8 @@
                   else
                     movie.nominations.map(&:category_id)
                   end %>
-      <% nominee_names = movie.nominations.group_by(&:category_id).transform_values { |rows| rows.filter_map(&:name) } %>
+      <% saved_info = movie.nominations.order(:id).group_by(&:category_id)
+                               .transform_values { |category_nominations| category_nominations.first.name } %>
 
       <%# Basic Information Section %>
       <div class="profile-section mb-8">
@@ -139,9 +140,6 @@
         <div class="profile-section-content">
           <div data-controller="categories-select">
             <%= form.label :categories, class: "block text-sm font-semibold text-slate-900 mb-2" %>
-            <% movie.errors.full_messages_for(:base).each do |message| %>
-              <div class="mb-2 text-sm text-red-600"><%= message %></div>
-            <% end %>
             <%= hidden_field_tag "movie[category_ids][]", "" %>
 
             <!-- Selected pills -->
@@ -180,19 +178,17 @@
               </div>
             </div>
 
-            <%# Who is nominated, one name per line, for the awards that name a person.
-                Shown for the ticked categories only. %>
+            <%# Additional info on the nomination, shown under the film on the Nominations page.
+                One field per category, visible while the category is ticked. %>
             <div class="mt-3 space-y-3">
-              <% Category.order(:name).select(&:needs_nominee?).each do |category| %>
-                <% lines = nominee_names[category.id] || [] %>
+              <% Category.order(:name).each do |category| %>
                 <div class="hidden" data-categories-select-target="nominee" data-category-id="<%= category.id %>">
-                  <label for="movie-nominees-<%= category.id %>" class="block text-sm font-semibold text-slate-900 mb-1">
-                    <%= category.name %>: who is nominated?
-                  </label>
-                  <%= text_area_tag "movie[nomination_names][#{category.id}][]", lines.join("\n"),
-                        id: "movie-nominees-#{category.id}", rows: [lines.size, 1].max,
+                  <%= label_tag "movie-nomination-info-#{category.id}", "#{category.name}: additional info",
+                                class: "block text-sm font-semibold text-slate-900 mb-1" %>
+                  <%= text_field_tag "movie[nomination_names][#{category.id}]", saved_info[category.id],
+                        id: "movie-nomination-info-#{category.id}",
                         class: "w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-[var(--oscar-gold)] focus:outline-none focus:ring-1 focus:ring-[var(--oscar-gold)]",
-                        placeholder: "One name per line" %>
+                        placeholder: "Who or what is nominated, for example Timothée Chalamet" %>
                 </div>
               <% end %>
             </div>

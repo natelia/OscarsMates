@@ -56,9 +56,8 @@ class MoviesController < ApplicationController
   def create
     attributes = movie_params
     @movie = Movie.new(attributes.except(:category_ids, :nomination_names))
-    nominations = prepare_nominations(attributes)
+    assign_nominations(attributes)
     if @movie.save
-      nominations&.save
       redirect_to movie_path(@movie, year: current_year), notice: 'Movie successfully created!'
     else
       render :new, status: :unprocessable_content
@@ -68,12 +67,11 @@ class MoviesController < ApplicationController
   def update
     attributes = movie_params
     @movie.assign_attributes(attributes.except(:category_ids, :nomination_names))
-    nominations = prepare_nominations(attributes)
     return render :edit, status: :unprocessable_content unless @movie.valid?
 
     ActiveRecord::Base.transaction do
       @movie.save!
-      nominations&.save
+      assign_nominations(attributes)
     end
     redirect_to movie_show_path_with_back_to(safe_internal_path(params[:back_to])),
                 notice: 'Movie successfully updated!'
@@ -107,12 +105,11 @@ class MoviesController < ApplicationController
 
   # The form always sends category_ids, even empty, so a missing key means the
   # categories were not edited and the nominations stay as they are.
-  def prepare_nominations(attributes)
+  def assign_nominations(attributes)
     return unless attributes.key?(:category_ids)
 
-    SetNominations.new(@movie).tap do |change|
-      change.apply(attributes[:category_ids], year: current_year, names: attributes[:nomination_names] || {})
-    end
+    @movie.set_nominated_categories(attributes[:category_ids], year: current_year,
+                                                               names: attributes[:nomination_names] || {})
   end
 
   def movie_params
