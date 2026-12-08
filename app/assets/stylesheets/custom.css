@@ -425,6 +425,28 @@ a {
   min-height: 100vh;
 }
 
+/* A year without films: the message, then the footer. The panel takes only the
+   room the message needs; on a tall screen the footer stays at the bottom. */
+.movies-page-empty {
+  min-height: 0;
+}
+
+body:has(.movies-page-empty) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .footer {
+    margin-top: auto;
+  }
+}
+
 .movies-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
