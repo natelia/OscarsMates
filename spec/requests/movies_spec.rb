@@ -12,6 +12,18 @@ RSpec.describe 'Movies', type: :request do
   end
 
   describe 'GET /:year/movies' do
+    it 'points the menu to the latest year with films when the year has none' do
+      get '/2027/movies'
+
+      expect(response.body).to include('href="/2025/categories"', 'href="/2025/timeline"', 'href="/users?year=2025"')
+    end
+
+    it 'keeps the menu on the year when it has films' do
+      get '/2025/movies'
+
+      expect(response.body).to include('href="/2025/categories"', 'href="/2025/timeline"', 'href="/users?year=2025"')
+    end
+
     it 'returns success when year is specified' do
       get '/2025/movies'
 
