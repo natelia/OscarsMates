@@ -9,11 +9,10 @@ class Nomination < ApplicationRecord
 
   scope :for_year, ->(year) { where(year: year) }
 
-  # Who or what is nominated when the award names a person: "Cillian Murphy".
-  # Nothing for an award that goes to the film itself, whatever older rows hold
-  # there: a copy of the film title, or the country for the international award.
+  # Additional information on the nomination, shown under the film title:
+  # "Cillian Murphy", "Brazil". Nothing when blank or when it only repeats the
+  # film title, which older rows do for the awards that go to the film itself.
   def nominee
-    return nil unless category.needs_nominee?
     return nil if name.blank? || [movie.title, movie.english_title].any? { |title| title.casecmp?(name.strip) }
 
     name.strip

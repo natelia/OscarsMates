@@ -29,21 +29,16 @@ RSpec.describe Nomination, type: :model do
   end
 
   describe '#nominee' do
-    it 'is the typed name' do
+    it 'is the additional information' do
       expect(build(:nomination, name: 'Cillian Murphy').nominee).to eq('Cillian Murphy')
     end
 
-    it 'is nothing when the award goes to the film itself, whatever the row holds' do
+    it 'is nothing when blank or when it only repeats the film title' do
       movie = build(:movie, title: 'Anora', english_title: 'Anora')
-      international = build(:category, name: 'Best International Feature Film')
 
-      expect(build(:nomination, movie: movie, category: international, name: 'Brazil').nominee).to be_nil
+      expect(build(:nomination, movie: movie, name: nil).nominee).to be_nil
+      expect(build(:nomination, movie: movie, name: ' ').nominee).to be_nil
       expect(build(:nomination, movie: movie, name: 'anora').nominee).to be_nil
-    end
-
-    it 'is nothing when the name is blank' do
-      expect(build(:nomination, name: nil).nominee).to be_nil
-      expect(build(:nomination, name: ' ').nominee).to be_nil
     end
   end
 

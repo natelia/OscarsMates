@@ -1,20 +1,6 @@
 require 'rails_helper'
 
 RSpec.describe Category, type: :model do
-  describe '#needs_nominee?' do
-    it 'is false for the awards that go to the film itself' do
-      expect(build(:category, name: 'Best Picture')).not_to be_needs_nominee
-      expect(build(:category, name: 'Best Animated Feature Film')).not_to be_needs_nominee
-      expect(build(:category, name: 'Best Documantary Short Film')).not_to be_needs_nominee
-    end
-
-    it 'is true for the awards that name a person or a song' do
-      expect(build(:category, name: 'Best Actor')).to be_needs_nominee
-      expect(build(:category, name: 'Best Director')).to be_needs_nominee
-      expect(build(:category, name: 'Best Original Song')).to be_needs_nominee
-    end
-  end
-
   describe 'validations' do
     it 'is valid with a name' do
       category = build(:category)
