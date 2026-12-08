@@ -40,46 +40,22 @@ RSpec.describe Movie, type: :model do
     end
   end
 
-  describe '#set_nominated_categories' do
-    let(:best_picture) { create(:category, :best_picture) }
-    let(:best_director) { create(:category, :best_director) }
-    let(:best_actor) { create(:category, :best_actor) }
-
-    it 'builds one nomination per category with the given year for a new movie' do
+  describe 'nominations prepared in memory' do
+    it 'is invalid when a new nomination for an award that names a person has no name' do
       movie = build(:movie)
-      movie.set_nominated_categories([best_picture.id, best_director.id], year: 2027)
-      movie.save!
+      SetNominations.new(movie).apply([create(:category, :best_actor).id], year: 2027)
 
-      expect(movie.nominations.order(:category_id).pluck(:category_id, :year))
-        .to contain_exactly([best_director.id, 2027], [best_picture.id, 2027])
+      expect(movie).not_to be_valid
+      expect(movie.errors.full_messages).to include('Best Actor: type who is nominated')
     end
 
-    it 'gives a new category the given year and keeps the year of a nomination that stays' do
+    it 'stays valid when nothing new was prepared, and does not load the nominations' do
       movie = create(:movie)
-      create(:nomination, movie: movie, category: best_picture, year: 2026)
+      create(:nomination, movie: movie, year: 2026)
 
-      movie.set_nominated_categories([best_picture.id, best_actor.id], year: 2027)
-
-      expect(movie.nominations.order(:category_id).pluck(:category_id, :year))
-        .to contain_exactly([best_actor.id, 2027], [best_picture.id, 2026])
-    end
-
-    it 'removes the nominations of categories that are no longer listed' do
-      movie = create(:movie)
-      create(:nomination, movie: movie, category: best_picture, year: 2026)
-      create(:nomination, movie: movie, category: best_director, year: 2026)
-
-      movie.set_nominated_categories([best_picture.id], year: 2027)
-
-      expect(movie.nominations.pluck(:category_id)).to contain_exactly(best_picture.id)
-    end
-
-    it 'ignores the blank id the form sends for an empty list' do
-      movie = build(:movie)
-      movie.set_nominated_categories(['', ''], year: 2027)
-      movie.save!
-
-      expect(movie.nominations).to be_empty
+      expect(movie).to be_valid
+      expect(movie.nominations).not_to be_loaded
+      expect(movie.nominations.first.year).to eq(2026)
     end
   end
 

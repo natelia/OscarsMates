@@ -173,14 +173,40 @@ RSpec.describe 'Movies', type: :request do
       end
 
       it 'nominates the new movie in the selected year' do
-        other_category = create(:category)
-        ticked = [category.id.to_s, other_category.id.to_s, '']
+        best_picture = create(:category, :best_picture)
+        best_director = create(:category, :best_director)
+        ticked = [best_picture.id.to_s, best_director.id.to_s, '']
 
-        post '/2027/movies', params: valid_params.deep_merge(movie: { category_ids: ticked })
+        post '/2027/movies', params: valid_params.deep_merge(
+          movie: { category_ids: ticked, nomination_names: { best_director.id => ['Brady Corbet'] } }
+        )
 
         created = Movie.find_by!(title: 'New Movie')
-        expect(created.nominations.order(:category_id).pluck(:category_id, :year))
-          .to contain_exactly([category.id, 2027], [other_category.id, 2027])
+        expect(created.nominations.order(:category_id).pluck(:category_id, :year, :name))
+          .to contain_exactly([best_director.id, 2027, 'Brady Corbet'], [best_picture.id, 2027, nil])
+      end
+
+      it 'refuses a nomination for an award that names a person when nobody is typed' do
+        best_actor = create(:category, :best_actor)
+
+        expect do
+          post '/2027/movies', params: valid_params.deep_merge(movie: { category_ids: [best_actor.id.to_s, ''] })
+        end.not_to change(Movie, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('Best Actor: type who is nominated')
+      end
+
+      it 'writes one nomination per typed line' do
+        best_actor = create(:category, :best_actor)
+
+        names = { best_actor.id => ["Sean Penn\nBenicio del Toro"] }
+
+        post '/2027/movies', params: valid_params.deep_merge(
+          movie: { category_ids: [best_actor.id.to_s, ''], nomination_names: names }
+        )
+
+        expect(Movie.find_by!(title: 'New Movie').nominations.pluck(:name)).to contain_exactly('Sean Penn',
+                                                                                               'Benicio del Toro')
       end
     end
   end
@@ -207,13 +233,35 @@ RSpec.describe 'Movies', type: :request do
     end
 
     it 'nominates a newly ticked category in the selected year and keeps the year of a nomination that stays' do
-      other_category = create(:category)
-      ticked = [category.id.to_s, other_category.id.to_s, '']
+      best_director = create(:category, :best_director)
+      ticked = [category.id.to_s, best_director.id.to_s, '']
+      names = { best_director.id => ['Brady Corbet'] }
 
-      patch "/2027/movies/#{movie.slug}", params: { movie: { category_ids: ticked } }
+      patch "/2027/movies/#{movie.slug}", params: { movie: { category_ids: ticked, nomination_names: names } }
 
       expect(movie.nominations.reload.order(:category_id).pluck(:category_id, :year))
-        .to contain_exactly([category.id, 2025], [other_category.id, 2027])
+        .to contain_exactly([category.id, 2025], [best_director.id, 2027])
+    end
+
+    it 'renames the nominee of a nomination that stays' do
+      names = { category.id => ['Cillian Murphy'] }
+
+      patch "/2027/movies/#{movie.slug}",
+            params: { movie: { category_ids: [category.id.to_s, ''], nomination_names: names } }
+
+      expect(movie.nominations.reload.pluck(:name, :year)).to eq([['Cillian Murphy', 2025]])
+    end
+
+    it 'refuses a new nomination without a name and leaves the movie as it was' do
+      best_actor = create(:category, :best_actor)
+
+      patch "/2027/movies/#{movie.slug}",
+            params: { movie: { title: 'Changed Title', category_ids: [best_actor.id.to_s, ''] } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include('Best Actor: type who is nominated')
+      expect(movie.reload.title).not_to eq('Changed Title')
+      expect(movie.nominations.count).to eq(1)
     end
 
     it 'removes the nomination of an unticked category' do

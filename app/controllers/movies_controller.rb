@@ -55,9 +55,10 @@ class MoviesController < ApplicationController
 
   def create
     attributes = movie_params
-    @movie = Movie.new(attributes.except(:category_ids))
-    assign_nominations(attributes)
+    @movie = Movie.new(attributes.except(:category_ids, :nomination_names))
+    nominations = prepare_nominations(attributes)
     if @movie.save
+      nominations&.save
       redirect_to movie_path(@movie, year: current_year), notice: 'Movie successfully created!'
     else
       render :new, status: :unprocessable_content
@@ -66,12 +67,13 @@ class MoviesController < ApplicationController
 
   def update
     attributes = movie_params
-    @movie.assign_attributes(attributes.except(:category_ids))
+    @movie.assign_attributes(attributes.except(:category_ids, :nomination_names))
+    nominations = prepare_nominations(attributes)
     return render :edit, status: :unprocessable_content unless @movie.valid?
 
     ActiveRecord::Base.transaction do
       @movie.save!
-      assign_nominations(attributes)
+      nominations&.save
     end
     redirect_to movie_show_path_with_back_to(safe_internal_path(params[:back_to])),
                 notice: 'Movie successfully updated!'
@@ -105,15 +107,17 @@ class MoviesController < ApplicationController
 
   # The form always sends category_ids, even empty, so a missing key means the
   # categories were not edited and the nominations stay as they are.
-  def assign_nominations(attributes)
+  def prepare_nominations(attributes)
     return unless attributes.key?(:category_ids)
 
-    @movie.set_nominated_categories(attributes[:category_ids], year: current_year)
+    SetNominations.new(@movie).tap do |change|
+      change.apply(attributes[:category_ids], year: current_year, names: attributes[:nomination_names] || {})
+    end
   end
 
   def movie_params
     params.expect(movie: [:title, :english_title, :where_to_watch, :runtime, :rating, :url, :picture_url,
-                          { genre_ids: [], category_ids: [], streaming_services_array: [] }])
+                          { genre_ids: [], category_ids: [], nomination_names: {}, streaming_services_array: [] }])
   end
 
   def calculate_progress

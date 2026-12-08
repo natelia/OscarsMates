@@ -3,6 +3,13 @@
     <%= form_with model: movie, url: movie.persisted? ? movie_path(movie, year: current_year) : movies_path(year: current_year), class: 'max-w-4xl mx-auto' do |form| %>
       <%= render "shared/errors", object: movie %>
       <%= hidden_field_tag :back_to, @back_to if @back_to.present? %>
+      <%# What was ticked and typed survives a re-render after an error %>
+      <% ticked = if params.dig(:movie, :category_ids)
+                    Array(params[:movie][:category_ids]).map(&:to_i)
+                  else
+                    movie.nominations.map(&:category_id)
+                  end %>
+      <% nominee_names = movie.nominations.group_by(&:category_id).transform_values { |rows| rows.filter_map(&:name) } %>
 
       <%# Basic Information Section %>
       <div class="profile-section mb-8">
@@ -132,6 +139,9 @@
         <div class="profile-section-content">
           <div data-controller="categories-select">
             <%= form.label :categories, class: "block text-sm font-semibold text-slate-900 mb-2" %>
+            <% movie.errors.full_messages_for(:base).each do |message| %>
+              <div class="mb-2 text-sm text-red-600"><%= message %></div>
+            <% end %>
             <%= hidden_field_tag "movie[category_ids][]", "" %>
 
             <!-- Selected pills -->
@@ -160,7 +170,7 @@
                     <label class="flex items-center gap-3 cursor-pointer">
                       <%= check_box_tag "movie[category_ids][]",
                           category.id,
-                          movie.category_ids.include?(category.id),
+                          ticked.include?(category.id),
                           class: "w-4 h-4 rounded border-slate-300 text-[var(--oscar-gold)] focus:ring-[var(--oscar-gold)]",
                           data: { name: category.name } %>
                       <span class="text-sm text-slate-700"><%= category.name %></span>
@@ -168,6 +178,23 @@
                   </div>
                 <% end %>
               </div>
+            </div>
+
+            <%# Who is nominated, one name per line, for the awards that name a person.
+                Shown for the ticked categories only. %>
+            <div class="mt-3 space-y-3">
+              <% Category.order(:name).select(&:needs_nominee?).each do |category| %>
+                <% lines = nominee_names[category.id] || [] %>
+                <div class="hidden" data-categories-select-target="nominee" data-category-id="<%= category.id %>">
+                  <label for="movie-nominees-<%= category.id %>" class="block text-sm font-semibold text-slate-900 mb-1">
+                    <%= category.name %>: who is nominated?
+                  </label>
+                  <%= text_area_tag "movie[nomination_names][#{category.id}][]", lines.join("\n"),
+                        id: "movie-nominees-#{category.id}", rows: [lines.size, 1].max,
+                        class: "w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-[var(--oscar-gold)] focus:outline-none focus:ring-1 focus:ring-[var(--oscar-gold)]",
+                        placeholder: "One name per line" %>
+                </div>
+              <% end %>
             </div>
           </div>
         </div>
