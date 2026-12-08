@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe Ceremony, type: :model do
+  include ActiveSupport::Testing::TimeHelpers
+
   describe 'validations' do
     it 'is valid with a year and a ceremony date in that year' do
       ceremony = build(:ceremony, year: 2027, ceremony_date: Date.new(2027, 3, 14))
@@ -57,6 +59,13 @@ RSpec.describe Ceremony, type: :model do
     it 'counts the days until the ceremony' do
       expect(ceremony.days_until(Date.new(2027, 3, 1))).to eq(13)
       expect(ceremony.days_until(Date.new(2027, 3, 14))).to eq(0)
+    end
+
+    it 'closes picking at midnight Warsaw time, an hour after UTC still says it is the day before' do
+      travel_to Time.utc(2027, 3, 14, 23, 30) do
+        expect(ceremony.picking_open?).to be(false)
+        expect(ceremony.days_until).to eq(-1)
+      end
     end
   end
 end
