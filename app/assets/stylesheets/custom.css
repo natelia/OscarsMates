@@ -425,16 +425,25 @@ a {
   min-height: 100vh;
 }
 
-/* A year without films: the panel keeps its height, the message sits in its middle */
+/* A year without films: the message, then the footer. The panel takes only the
+   room the message needs; on a tall screen the footer stays at the bottom. */
 .movies-page--empty {
+  min-height: 0;
+}
+
+body:has(.movies-page--empty) {
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
 
-  .container {
-    flex: 1;
+  .content {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    flex: 1;
+  }
+
+  .footer {
+    margin-top: auto;
   }
 }
 
