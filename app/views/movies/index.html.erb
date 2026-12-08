@@ -1,11 +1,11 @@
 <a id="top"></a>
 
-<% page_class = @year_has_movies ? 'movies-page' : 'movies-page movies-page-empty' %>
+<% page_class = empty_year? ? 'movies-page movies-page-empty' : 'movies-page' %>
 <main class="<%= page_class %>">
   <div class="container mx-auto px-4 py-8">
 
     <%# User Stats %>
-    <% if current_user && @user_stats && @year_has_movies %>
+    <% if current_user && @user_stats && !empty_year? %>
       <div class="user-stats-section">
         <h3 class="user-stats-title">Watched</h3>
 
@@ -45,7 +45,7 @@
     <% end %>
 
     <%# Toolbar. Nothing to filter, search or sort on a year without films. %>
-    <% if @year_has_movies %>
+    <% unless empty_year? %>
     <div class="toolbar">
       <%# Filter Pill Group - Far Left %>
       <% if current_user.present? %>
@@ -223,19 +223,8 @@
           </div>
         <% end %>
       </div>
-    <% elsif !@year_has_movies %>
-    <%# Empty year: nothing to watch, so point to the latest year that has films %>
-     <div class="empty-state">
-      <div class="empty-icon">
-        <%= image_tag 'popcorn-clink.svg', class: 'empty-state-svg' %>
-      </div>
-      <h3>No films for <%= current_year %> yet</h3>
-      <p>The nominees show up here as soon as they are added.</p>
-      <% latest_year = Movie.available_years.first %>
-      <% if latest_year %>
-        <%= link_to "Browse #{latest_year}", movies_path(year: latest_year), class: 'btn-oscar' %>
-      <% end %>
-    </div>
+    <% elsif empty_year? %>
+    <%= render 'shared/empty_year' %>
     <% else %>
     <%# Empty State %>
      <div class="empty-state">
@@ -275,7 +264,7 @@
 </main>
 
 <%# Mobile Sort Modal - Always Light Mode. Skipped, with the toolbar, on a year without films. %>
-<% if current_user.present? && @year_has_movies %>
+<% if current_user.present? && !empty_year? %>
   <div id="sort-modal" class="hs-overlay hidden w-full h-full fixed top-0 start-0 z-[80] overflow-x-hidden overflow-y-auto pointer-events-none">
     <div class="hs-overlay-open:mt-7 hs-overlay-open:opacity-100 hs-overlay-open:duration-500 mt-0 opacity-0 ease-out transition-all sm:max-w-lg sm:w-full m-3 sm:mx-auto min-h-[calc(100%-3.5rem)] flex items-center">
       <div class="w-full max-w-md mx-auto flex flex-col bg-white border border-gray-200 shadow-lg rounded-xl pointer-events-auto">

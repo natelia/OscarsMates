@@ -8,6 +8,14 @@ RSpec.describe 'Categories', type: :request do
   let!(:nomination) { create(:nomination, movie: movie, category: category, year: 2027) }
 
   describe 'GET /:year/categories' do
+    it 'shows the empty-year message when the year has no films' do
+      get '/2026/categories'
+
+      expect(response.body).to include('No films for 2026 yet')
+      expect(response.body).to include('href="/2027/categories"')
+      expect(response.body).not_to include('No nominations available yet')
+    end
+
     it 'counts down to the ceremony date of that edition' do
       create(:ceremony, year: 2027, ceremony_date: Date.new(2027, 3, 14))
       travel_to Time.zone.local(2027, 3, 1)

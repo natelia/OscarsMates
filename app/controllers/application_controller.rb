@@ -2,7 +2,7 @@
 class ApplicationController < ActionController::Base
   before_action :set_current_year
 
-  helper_method :current_year, :available_years, :default_year
+  helper_method :current_year, :available_years, :default_year, :empty_year?, :latest_year_with_films
 
   private
 
@@ -22,6 +22,17 @@ class ApplicationController < ActionController::Base
 
   def available_years
     @available_years ||= Nomination.available_years
+  end
+
+  # A year can be opened by address before any of its films are added.
+  def empty_year?
+    return @empty_year if defined?(@empty_year)
+
+    @empty_year = Movie.for_year(current_year || default_year).none?
+  end
+
+  def latest_year_with_films
+    available_years.first
   end
 
   def require_year

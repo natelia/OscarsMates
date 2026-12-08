@@ -28,6 +28,37 @@ RSpec.describe 'Users', type: :request do
 
         expect(response).to have_http_status(:ok)
       end
+
+      it 'shows the empty-year message when the year has no films' do
+        get users_path, params: { year: 2027 }
+
+        expect(response.body).to include('No films for 2027 yet')
+        expect(response.body).to include('href="/users?year=2025"')
+        expect(response.body).not_to include('No mates found')
+      end
+    end
+  end
+
+  describe 'GET /:year/timeline' do
+    before { sign_in(user) }
+
+    it 'shows the empty-year message when the year has no films' do
+      get '/2027/timeline'
+
+      expect(response.body).to include('No films for 2027 yet')
+      expect(response.body).to include('href="/2025/timeline"')
+      expect(response.body).not_to include('No reviews from your mates')
+    end
+  end
+
+  describe 'GET /:year/stats' do
+    before { sign_in(user) }
+
+    it 'shows the empty-year message when the year has no films' do
+      get '/2027/stats'
+
+      expect(response.body).to include('No films for 2027 yet')
+      expect(response.body).not_to include('Movies Watched:')
     end
   end
 
