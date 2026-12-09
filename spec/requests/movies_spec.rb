@@ -191,6 +191,17 @@ RSpec.describe 'Movies', type: :request do
         expect(Movie.find_by!(title: 'New Movie').nominations.pluck(:category_id, :year)).to eq([[category.id, 2027]])
       end
 
+      it 'keeps the ticked categories and the typed additional info when the film is invalid' do
+        info = { category.id => ['Sean Penn', 'Benicio del Toro'] }
+
+        post '/2027/movies', params: valid_params.deep_merge(
+          movie: { where_to_watch: '', category_ids: [category.id.to_s, ''], nomination_additional_info: info }
+        )
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('value="Sean Penn"', 'value="Benicio del Toro"')
+      end
+
       it 'stores the typed additional info' do
         info = { category.id => 'Cillian Murphy' }
         post '/2027/movies', params: valid_params.deep_merge(

@@ -9,7 +9,8 @@
                   else
                     movie.nominations.map(&:category_id)
                   end %>
-      <% saved_info = movie.nominations.order(:id).group_by(&:category_id).transform_values { |rows| rows.map(&:additional_info) } %>
+      <%# .sort_by, not .order: a query would skip the nominations built in memory for a new film %>
+      <% saved_info = movie.nominations.sort_by(&:id).group_by(&:category_id).transform_values { |rows| rows.map(&:additional_info) } %>
 
       <%# Basic Information Section %>
       <div class="profile-section mb-8">
