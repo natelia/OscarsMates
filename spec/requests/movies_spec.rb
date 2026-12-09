@@ -31,6 +31,20 @@ RSpec.describe 'Movies', type: :request do
       expect(response.body).to include(movie.title)
     end
 
+    it 'shows the nominations count when sorting by most nominated' do
+      get '/2025/movies', params: { sort_by: 'most_nominated' }
+
+      expect(response.body).to include('nomination')
+    end
+
+    it 'no longer routes to the controllers that never existed' do
+      get '/nominations'
+      expect(response).to have_http_status(:not_found)
+
+      get '/genres'
+      expect(response).to have_http_status(:not_found)
+    end
+
     context 'when user is logged in' do
       before { sign_in(user) }
 
