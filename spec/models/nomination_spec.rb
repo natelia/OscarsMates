@@ -28,6 +28,20 @@ RSpec.describe Nomination, type: :model do
     end
   end
 
+  describe '#nominee' do
+    it 'is the additional information' do
+      expect(build(:nomination, additional_info: 'Cillian Murphy').nominee).to eq('Cillian Murphy')
+    end
+
+    it 'is nothing when blank or when it only repeats the film title' do
+      movie = build(:movie, title: 'Anora', english_title: 'Anora')
+
+      expect(build(:nomination, movie: movie, additional_info: nil).nominee).to be_nil
+      expect(build(:nomination, movie: movie, additional_info: ' ').nominee).to be_nil
+      expect(build(:nomination, movie: movie, additional_info: 'anora').nominee).to be_nil
+    end
+  end
+
   describe 'associations' do
     it 'belongs to movie' do
       expect(described_class.reflect_on_association(:movie).macro).to eq(:belongs_to)

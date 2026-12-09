@@ -4,6 +4,7 @@
 <% show_actions = local_assigns.fetch(:show_actions, true) %>
 <% sort_by ||= nil %>
 <% pick_count = local_assigns[:pick_count] %>
+<% nominee = local_assigns[:nominee] %>
 
 <div class="movie-card <%= 'is-watched' if review&.stars.present? %>"
      data-controller="movie-card"
@@ -62,6 +63,9 @@
     <h2 title="<%= movie.title %>">
       <%= link_to movie.title, movie_path(movie, year: current_year, back_to: request.fullpath), class: "movie-title-link" %>
     </h2>
+    <% if nominee %>
+      <p class="movie-card-nominee" title="<%= nominee %>"><%= nominee %></p>
+    <% end %>
   <div class="movie-rating-row">
     <% if !pick_count.nil? %>
       <%# Show mates' votes count on Categories page %>

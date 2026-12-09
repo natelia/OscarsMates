@@ -425,6 +425,16 @@ a {
   min-height: 100vh;
 }
 
+/* Who is nominated, under the film title on the Nominations page */
+.movie-card-nominee {
+  margin: 0 0 var(--spacing-xs);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* A year without films: the message, then the footer. The panel takes only the
    room the message needs; on a tall screen the footer stays at the bottom. */
 .movies-page-empty {
