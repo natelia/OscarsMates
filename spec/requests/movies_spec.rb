@@ -109,6 +109,23 @@ RSpec.describe 'Movies', type: :request do
       expect(response.body).to include(movie.title)
     end
 
+    it 'shows the trailer as a pill with the service name' do
+      movie.update!(trailer_url: 'https://www.youtube.com/watch?v=abc')
+
+      get "/2025/movies/#{movie.slug}"
+
+      text = response.body.squish
+
+      expect(text).to include('<i data-lucide="play" class="w-4 h-4"></i> YouTube')
+      expect(text).to include('href="https://www.youtube.com/watch?v=abc"')
+    end
+
+    it 'shows no trailer pill without a trailer' do
+      get "/2025/movies/#{movie.slug}"
+
+      expect(response.body).not_to include('Trailer:')
+    end
+
     it 'uses back_to param for the details back button' do
       get "/2025/movies/#{movie.slug}", params: { back_to: '/2025/timeline' }, headers: {
         'HTTP_REFERER' => "http://www.example.com/2025/movies/#{movie.slug}/edit"
@@ -214,6 +231,14 @@ RSpec.describe 'Movies', type: :request do
 
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include('value="Sean Penn"', 'value="Benicio del Toro"')
+      end
+
+      it 'stores the trailer link' do
+        post '/2027/movies', params: valid_params.deep_merge(
+          movie: { trailer_url: 'https://vimeo.com/12345' }
+        )
+
+        expect(Movie.find_by!(title: 'New Movie').trailer_url).to eq('https://vimeo.com/12345')
       end
 
       it 'stores the typed additional info' do

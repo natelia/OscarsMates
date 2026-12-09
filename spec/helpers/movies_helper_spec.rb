@@ -77,4 +77,14 @@ RSpec.describe MoviesHelper, type: :helper do
       expect(helper.sort_label('most_nominated')).to eq('Nominations')
     end
   end
+
+  describe '#trailer_service_name' do
+    it 'names the service that hosts the trailer' do
+      expect(trailer_service_name('https://www.youtube.com/watch?v=abc')).to eq('YouTube')
+      expect(trailer_service_name('https://youtu.be/abc')).to eq('YouTube')
+      expect(trailer_service_name('https://vimeo.com/12345')).to eq('Vimeo')
+      expect(trailer_service_name('https://www.example.com/trailer')).to eq('example.com')
+      expect(trailer_service_name(nil)).to eq('')
+    end
+  end
 end
