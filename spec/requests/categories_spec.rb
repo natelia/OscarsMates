@@ -28,6 +28,13 @@ RSpec.describe 'Categories', type: :request do
       expect(response.body).not_to include('left to pick')
     end
 
+    it 'keeps the poster free of a link, because the card picks the film there' do
+      get '/2027/categories'
+
+      expect(response.body).not_to include('movie-card-poster-link')
+      expect(response.body.scan('class="movie-card ').size).to be > 0
+    end
+
     it 'lists who is nominated under the film for the awards that name a person' do
       best_actor = create(:category, :best_actor)
       create(:nomination, movie: movie, category: best_actor, year: 2027, additional_info: 'Cillian Murphy')
