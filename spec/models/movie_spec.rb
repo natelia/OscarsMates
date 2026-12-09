@@ -84,21 +84,23 @@ RSpec.describe Movie, type: :model do
 
     it 'stores the typed additional info with the new nomination' do
       movie = build(:movie)
-      movie.set_nominated_categories([best_picture.id], year: 2027, names: { best_picture.id => 'Cillian Murphy' })
+      movie.set_nominated_categories([best_picture.id], year: 2027,
+                                                        additional_info: { best_picture.id => 'Cillian Murphy' })
       movie.save!
 
-      expect(movie.nominations.pluck(:name)).to eq(['Cillian Murphy'])
+      expect(movie.nominations.pluck(:additional_info)).to eq(['Cillian Murphy'])
     end
 
     it 'changes the additional info of a nomination that stays, and leaves it alone when nothing is typed' do
       movie = create(:movie)
-      create(:nomination, movie: movie, category: best_actor, year: 2026, name: 'Old Name')
+      create(:nomination, movie: movie, category: best_actor, year: 2026, additional_info: 'Old Name')
 
-      movie.set_nominated_categories([best_actor.id], year: 2027, names: { best_actor.id => 'Cillian Murphy' })
-      expect(movie.nominations.pluck(:name, :year)).to eq([['Cillian Murphy', 2026]])
+      movie.set_nominated_categories([best_actor.id], year: 2027,
+                                                      additional_info: { best_actor.id => 'Cillian Murphy' })
+      expect(movie.nominations.pluck(:additional_info, :year)).to eq([['Cillian Murphy', 2026]])
 
       movie.set_nominated_categories([best_actor.id], year: 2027)
-      expect(movie.nominations.pluck(:name)).to eq(['Cillian Murphy'])
+      expect(movie.nominations.pluck(:additional_info)).to eq(['Cillian Murphy'])
     end
 
     it 'creates the nomination without info when the field is left empty, as the form sends it' do
@@ -106,8 +108,8 @@ RSpec.describe Movie, type: :model do
       create(:nomination, movie: movie, category: best_picture, year: 2026)
       empty_fields = { best_picture.id => [''], best_actor.id => [''], best_director.id => [''] }
 
-      movie.set_nominated_categories([best_picture.id, best_actor.id], year: 2027, names: empty_fields)
-      movie.set_nominated_categories([best_director.id, best_picture.id], year: 2027, names: empty_fields)
+      movie.set_nominated_categories([best_picture.id, best_actor.id], year: 2027, additional_info: empty_fields)
+      movie.set_nominated_categories([best_director.id, best_picture.id], year: 2027, additional_info: empty_fields)
 
       expect(movie.nominations.reload.order(:category_id).pluck(:category_id, :year))
         .to contain_exactly([best_director.id, 2027], [best_picture.id, 2026])
@@ -115,22 +117,24 @@ RSpec.describe Movie, type: :model do
 
     it 'adds a nomination for each extra typed value' do
       movie = create(:movie)
-      create(:nomination, movie: movie, category: best_actor, year: 2026, name: 'Sean Penn')
+      create(:nomination, movie: movie, category: best_actor, year: 2026, additional_info: 'Sean Penn')
 
-      movie.set_nominated_categories([best_actor.id], year: 2027,
-                                                      names: { best_actor.id => ['Sean Penn', 'Benicio del Toro'] })
+      typed = ['Sean Penn', 'Benicio del Toro']
+      movie.set_nominated_categories([best_actor.id], year: 2027, additional_info: { best_actor.id => typed })
 
-      expect(movie.nominations.order(:id).pluck(:name, :year)).to eq([['Sean Penn', 2026], ['Benicio del Toro', 2027]])
+      expect(movie.nominations.order(:id).pluck(:additional_info,
+                                                :year)).to eq([['Sean Penn', 2026], ['Benicio del Toro', 2027]])
     end
 
     it 'leaves a nomination as it is when its field is empty' do
       movie = create(:movie)
-      create(:nomination, movie: movie, category: best_actor, year: 2026, name: 'Sean Penn')
-      create(:nomination, movie: movie, category: best_actor, year: 2026, name: 'Benicio del Toro')
+      create(:nomination, movie: movie, category: best_actor, year: 2026, additional_info: 'Sean Penn')
+      create(:nomination, movie: movie, category: best_actor, year: 2026, additional_info: 'Benicio del Toro')
 
-      movie.set_nominated_categories([best_actor.id], year: 2027, names: { best_actor.id => ['', 'Benicio del Toro'] })
+      movie.set_nominated_categories([best_actor.id], year: 2027,
+                                                      additional_info: { best_actor.id => ['', 'Benicio del Toro'] })
 
-      expect(movie.nominations.order(:id).pluck(:name)).to eq(['Sean Penn', 'Benicio del Toro'])
+      expect(movie.nominations.order(:id).pluck(:additional_info)).to eq(['Sean Penn', 'Benicio del Toro'])
     end
   end
 

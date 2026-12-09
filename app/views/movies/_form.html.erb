@@ -9,7 +9,7 @@
                   else
                     movie.nominations.map(&:category_id)
                   end %>
-      <% saved_info = movie.nominations.order(:id).group_by(&:category_id).transform_values { |rows| rows.map(&:name) } %>
+      <% saved_info = movie.nominations.order(:id).group_by(&:category_id).transform_values { |rows| rows.map(&:additional_info) } %>
 
       <%# Basic Information Section %>
       <div class="profile-section mb-8">
@@ -190,7 +190,7 @@
                   </div>
                   <div class="space-y-2" data-categories-select-target="nomineeFields">
                     <% Array(saved_info[category.id] || [nil]).each do |value| %>
-                      <%= text_field_tag "movie[nomination_names][#{category.id}][]", value,
+                      <%= text_field_tag "movie[additional_info][#{category.id}][]", value,
                             class: "w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-[var(--oscar-gold)] focus:outline-none focus:ring-1 focus:ring-[var(--oscar-gold)]",
                             placeholder: "Who or what is nominated, for example Timothée Chalamet" %>
                     <% end %>
