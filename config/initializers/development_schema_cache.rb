@@ -3,10 +3,10 @@
 # to a new column passes validation and is then dropped without an error. After
 # every code reload in development, read the columns again when schema.rb changed.
 if Rails.env.development?
-  schema_changed_at = File.mtime(Rails.root.join('db/schema.rb'))
+  schema_changed_at = Rails.root.join('db/schema.rb').mtime
 
   Rails.application.config.to_prepare do
-    changed_at = File.mtime(Rails.root.join('db/schema.rb'))
+    changed_at = Rails.root.join('db/schema.rb').mtime
     next if changed_at == schema_changed_at
 
     schema_changed_at = changed_at
