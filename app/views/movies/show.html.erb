@@ -136,11 +136,12 @@
           </div>
         </div>
 
-        <%# Trailer Link (if available) %>
-        <% if @movie.respond_to?(:trailer_url) && @movie.trailer_url.present? %>
+        <%# Trailer: the service name on a pill, not the link %>
+        <% if @movie.trailer_url.present? %>
           <div class="mb-4">
-            <%= link_to @movie.trailer_url, target: "_blank", class: "btn-outline-oscar btn-sm" do %>
-              <i data-lucide="play-circle"></i> Watch Trailer
+            <p class="text-sm font-semibold text-slate-900 mb-2">Trailer:</p>
+            <%= link_to @movie.trailer_url, target: "_blank", rel: "noopener", class: "inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700 hover:bg-slate-200" do %>
+              <i data-lucide="play" class="w-4 h-4"></i> <%= trailer_service_name(@movie.trailer_url) %>
             <% end %>
           </div>
         <% end %>

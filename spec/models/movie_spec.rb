@@ -138,6 +138,17 @@ RSpec.describe Movie, type: :model do
     end
   end
 
+  describe 'trailer' do
+    it 'is optional and takes a link' do
+      expect(build(:movie, trailer_url: nil)).to be_valid
+      expect(build(:movie, trailer_url: 'https://www.youtube.com/watch?v=abc')).to be_valid
+
+      movie = build(:movie, trailer_url: 'youtube.com/watch?v=abc')
+      expect(movie).not_to be_valid
+      expect(movie.errors[:trailer_url]).to include('must start with http:// or https://')
+    end
+  end
+
   describe '#average_stars' do
     it 'calculates average from rated reviews only' do
       create(:review, movie: movie, stars: 8)

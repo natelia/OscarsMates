@@ -113,7 +113,7 @@ class MoviesController < ApplicationController
   end
 
   def movie_params
-    params.expect(movie: [:title, :english_title, :where_to_watch, :runtime, :rating, :url, :picture_url,
+    params.expect(movie: [:title, :english_title, :where_to_watch, :runtime, :rating, :url, :picture_url, :trailer_url,
                           { genre_ids: [], category_ids: [], streaming_services_array: [],
                             nomination_additional_info: {} }])
   end
