@@ -30,15 +30,15 @@ RSpec.describe Nomination, type: :model do
 
   describe '#nominee' do
     it 'is the additional information' do
-      expect(build(:nomination, name: 'Cillian Murphy').nominee).to eq('Cillian Murphy')
+      expect(build(:nomination, additional_info: 'Cillian Murphy').nominee).to eq('Cillian Murphy')
     end
 
     it 'is nothing when blank or when it only repeats the film title' do
       movie = build(:movie, title: 'Anora', english_title: 'Anora')
 
-      expect(build(:nomination, movie: movie, name: nil).nominee).to be_nil
-      expect(build(:nomination, movie: movie, name: ' ').nominee).to be_nil
-      expect(build(:nomination, movie: movie, name: 'anora').nominee).to be_nil
+      expect(build(:nomination, movie: movie, additional_info: nil).nominee).to be_nil
+      expect(build(:nomination, movie: movie, additional_info: ' ').nominee).to be_nil
+      expect(build(:nomination, movie: movie, additional_info: 'anora').nominee).to be_nil
     end
   end
 
