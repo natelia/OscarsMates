@@ -13,9 +13,10 @@ class Nomination < ApplicationRecord
   # "Cillian Murphy", "Brazil". Nothing when blank or when it only repeats the
   # film title, which older rows do for the awards that go to the film itself.
   def nominee
-    return nil if name.blank? || [movie.title, movie.english_title].any? { |title| title.casecmp?(name.strip) }
+    return nil if additional_info.blank?
+    return nil if [movie.title, movie.english_title].any? { |title| title.casecmp?(additional_info.strip) }
 
-    name.strip
+    additional_info.strip
   end
 
   def self.available_years
