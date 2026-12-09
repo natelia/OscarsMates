@@ -8,6 +8,26 @@ RSpec.describe 'Categories', type: :request do
   let!(:nomination) { create(:nomination, movie: movie, category: category, year: 2027) }
 
   describe 'GET /:year/categories' do
+    it 'counts the categories left to pick before the ceremony' do
+      create(:ceremony, year: 2027, ceremony_date: Date.new(2027, 3, 14))
+      travel_to Time.zone.local(2027, 3, 1)
+
+      get '/2027/categories'
+
+      expect(response.body).to include('Category winners left to pick')
+      expect(response.body).not_to include('Picking <strong>closed</strong>')
+    end
+
+    it 'says picking is closed once the ceremony is over' do
+      create(:ceremony, year: 2027, ceremony_date: Date.new(2027, 3, 14))
+      travel_to Time.zone.local(2027, 3, 15)
+
+      get '/2027/categories'
+
+      expect(response.body).to include('Picking <strong>closed</strong>')
+      expect(response.body).not_to include('left to pick')
+    end
+
     it 'lists who is nominated under the film for the awards that name a person' do
       best_actor = create(:category, :best_actor)
       create(:nomination, movie: movie, category: best_actor, year: 2027, additional_info: 'Cillian Murphy')
