@@ -30,9 +30,6 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :nominations
-  resources :genres
-
   get 'signup' => 'users#new'
   get '/session', to: 'sessions#new', as: :new_session
   post '/session', to: 'sessions#create', as: :create_session

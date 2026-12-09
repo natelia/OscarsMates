@@ -84,13 +84,6 @@
         <i data-lucide="trophy" class="text-muted"></i>
         <span><%= nom_count %> <%= 'nomination'.pluralize(nom_count) %></span>
       </div>
-    <% elsif sort_by == 'most_nominated' %>
-      <%# Show nominations count when sorting by nominations %>
-      <div class="movie-rating-left">
-        <% nom_count = movie['nominations_count']&.to_i || 0 %>
-        <i data-lucide="trophy" class="text-muted"></i>
-        <span><%= nom_count %> <%= 'nomination'.pluralize(nom_count) %></span>
-      </div>
     <% elsif sort_by == 'duration' || sort_by == 'shortest' %>
       <%# Show duration when sorting by duration %>
       <div class="movie-rating-left">
