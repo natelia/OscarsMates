@@ -62,8 +62,9 @@ class Movie < ApplicationRecord
   # form sends more pieces of additional info for it (`names` holds them by
   # category id). A nomination that already exists keeps its own year and takes
   # the info typed in its field; an empty field leaves it as it is. A field
-  # beyond the existing nominations adds one. A category with no field gets one
-  # nomination without info, and a category missing from the list loses them all.
+  # beyond the existing nominations adds one, when something is typed in it. A
+  # category without a nomination yet gets one, with or without info, and a
+  # category missing from the list loses them all.
   def set_nominated_categories(category_ids, year:, names: {})
     category_ids = Array(category_ids).map(&:to_i).reject(&:zero?)
     names = names.to_h.transform_keys(&:to_s)
@@ -108,10 +109,8 @@ class Movie < ApplicationRecord
   end
 
   def set_nominations_for(category_id, existing_nominations, typed, year)
-    if typed.empty?
-      build_nomination(category_id, year) if existing_nominations.empty?
-      return
-    end
+    # The form sends one empty field for every category, ticked or not
+    return build_nomination(category_id, year) if existing_nominations.empty? && typed.compact_blank.empty?
 
     existing_nominations.each_with_index do |nomination, index|
       nomination.update!(name: typed[index]) if typed[index].present?

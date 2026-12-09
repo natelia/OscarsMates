@@ -101,6 +101,18 @@ RSpec.describe Movie, type: :model do
       expect(movie.nominations.pluck(:name)).to eq(['Cillian Murphy'])
     end
 
+    it 'creates the nomination without info when the field is left empty, as the form sends it' do
+      movie = create(:movie)
+      create(:nomination, movie: movie, category: best_picture, year: 2026)
+      empty_fields = { best_picture.id => [''], best_actor.id => [''], best_director.id => [''] }
+
+      movie.set_nominated_categories([best_picture.id, best_actor.id], year: 2027, names: empty_fields)
+      movie.set_nominated_categories([best_director.id, best_picture.id], year: 2027, names: empty_fields)
+
+      expect(movie.nominations.reload.order(:category_id).pluck(:category_id, :year))
+        .to contain_exactly([best_director.id, 2027], [best_picture.id, 2026])
+    end
+
     it 'adds a nomination for each extra typed value' do
       movie = create(:movie)
       create(:nomination, movie: movie, category: best_actor, year: 2026, name: 'Sean Penn')

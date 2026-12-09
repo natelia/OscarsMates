@@ -183,6 +183,14 @@ RSpec.describe 'Movies', type: :request do
           .to contain_exactly([category.id, 2027], [other_category.id, 2027])
       end
 
+      it 'nominates the new movie when the form sends an empty info field for every category' do
+        post '/2027/movies', params: valid_params.deep_merge(
+          movie: { category_ids: [category.id.to_s, ''], nomination_names: { category.id => [''] } }
+        )
+
+        expect(Movie.find_by!(title: 'New Movie').nominations.pluck(:category_id, :year)).to eq([[category.id, 2027]])
+      end
+
       it 'stores the typed additional info' do
         info = { category.id => 'Cillian Murphy' }
         post '/2027/movies', params: valid_params.deep_merge(
