@@ -177,9 +177,7 @@
               </div>
             </div>
 
-            <%# Additional info on the nominations, shown under the film on the Nominations page.
-                One field per nomination of the category, visible while the category is ticked.
-                The plus adds a field, so a film can have two nominees in one category. %>
+            <%# One field per saved nomination of a category, shown while it is ticked. The plus adds a field. %>
             <div class="mt-3 space-y-3">
               <% Category.order(:name).each do |category| %>
                 <div class="hidden" data-categories-select-target="nominee" data-category-id="<%= category.id %>">

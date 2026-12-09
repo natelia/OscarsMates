@@ -58,13 +58,10 @@ class Movie < ApplicationRecord
     slug
   end
 
-  # Each listed category becomes one nomination for that year, or more when the
-  # form sends more pieces of additional info for it (`additional_info` holds them by
-  # category id). A nomination that already exists keeps its own year and takes
-  # the info typed in its field; an empty field leaves it as it is. A field
-  # beyond the existing nominations adds one, when something is typed in it. A
-  # category without a nomination yet gets one, with or without info, and a
-  # category missing from the list loses them all.
+  # Sets the film's nominations for the listed categories: a category without one
+  # gets it, an unticked category loses its. Each typed value belongs to one
+  # nomination, in order: filled saves, empty changes nothing, a value beyond the
+  # saved ones adds a nomination.
   def set_nominated_categories(category_ids, year:, additional_info: {})
     category_ids = Array(category_ids).map(&:to_i).reject(&:zero?)
     typed_by_category = additional_info.to_h.transform_keys(&:to_s)
