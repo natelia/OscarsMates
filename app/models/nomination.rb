@@ -9,9 +9,8 @@ class Nomination < ApplicationRecord
 
   scope :for_year, ->(year) { where(year: year) }
 
-  # Additional information on the nomination, shown under the film title:
-  # "Cillian Murphy", "Brazil". Nothing when blank or when it only repeats the
-  # film title, which older rows do for the awards that go to the film itself.
+  # Additional information on the nomination, shown under the film title. Nothing
+  # when blank or when it only repeats the film title, as older rows do for Best Picture.
   def nominee
     return nil if additional_info.blank?
     return nil if [movie.title, movie.english_title].any? { |title| title.casecmp?(additional_info.strip) }

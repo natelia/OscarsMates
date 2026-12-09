@@ -10,7 +10,7 @@ class CategoriesController < ApplicationController
     @user_reviews = current_user ? current_user.reviews.index_by(&:movie_id) : {}
     @user_picks = current_user ? current_user.user_picks.where(year: current_year).index_by(&:category_id) : {}
 
-    # Preload the nominations by category for the current year to prevent N+1 queries.
+    # .includes: one query for all the films, not one per nomination.
     # Keep duplicates: a film with two nominees in one category appears twice, once per name
     @category_nominations = Nomination.where(year: current_year, category_id: @categories.select(:id))
                                       .includes(movie: :reviews)
