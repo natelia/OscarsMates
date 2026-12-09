@@ -28,7 +28,11 @@
           </div>
           <div class="stat-badge">
             <i data-lucide="trophy"></i>
-            <span>Category winners left to pick: <strong id="categories-left-count"><%= @categories_count %></strong></span>
+            <% if @ceremony.picking_open? %>
+              <span>Category winners left to pick: <strong id="categories-left-count"><%= @categories_count %></strong></span>
+            <% else %>
+              <span>Picking <strong>closed</strong></span>
+            <% end %>
           </div>
         </div>
 
