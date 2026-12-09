@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-  static targets = ["input", "dropdown", "option", "pills"];
+  static targets = ["input", "dropdown", "option", "pills", "nominee", "nomineeFields"];
 
   connect() {
     this.boundClose = this.closeDropdown.bind(this);
@@ -10,6 +10,7 @@ export default class extends Controller {
     window.addEventListener("scroll", this.boundReposition, true);
     window.addEventListener("resize", this.boundReposition);
     this.renderPills();
+    this.renderNominees();
   }
 
   disconnect() {
@@ -78,6 +79,7 @@ export default class extends Controller {
     const checkbox = event.currentTarget.querySelector('input[type="checkbox"]');
     checkbox.checked = !checkbox.checked;
     this.renderPills();
+    this.renderNominees();
     this.inputTarget.value = "";
     this.filterOptions("");
   }
@@ -93,6 +95,7 @@ export default class extends Controller {
     if (checkbox) {
       checkbox.checked = false;
       this.renderPills();
+      this.renderNominees();
     }
   }
 
@@ -115,6 +118,26 @@ export default class extends Controller {
     });
 
     if (window.lucide) window.lucide.createIcons();
+  }
+
+  // The name fields exist for every award that names a person. Each one shows
+  // while its category is ticked, so typed names survive tick and untick.
+  renderNominees() {
+    const ticked = this.getSelected().map((category) => category.id);
+    this.nomineeTargets.forEach((field) => {
+      field.classList.toggle("hidden", !ticked.includes(field.dataset.categoryId));
+    });
+  }
+
+  // One more empty field, for a second nominee in the same category
+  addNominee(event) {
+    event.preventDefault();
+    const fields = event.currentTarget
+      .closest("[data-categories-select-target=nominee]")
+      .querySelector("[data-categories-select-target=nomineeFields]");
+    const added = fields.appendChild(fields.querySelector("input").cloneNode());
+    added.value = "";
+    added.focus();
   }
 
   getSelected() {

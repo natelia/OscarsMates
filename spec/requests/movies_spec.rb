@@ -196,6 +196,44 @@ RSpec.describe 'Movies', type: :request do
         expect(created.nominations.order(:category_id).pluck(:category_id, :year))
           .to contain_exactly([category.id, 2027], [other_category.id, 2027])
       end
+
+      it 'nominates the new movie when the form sends an empty info field for every category' do
+        post '/2027/movies', params: valid_params.deep_merge(
+          movie: { category_ids: [category.id.to_s, ''], nomination_additional_info: { category.id => [''] } }
+        )
+
+        expect(Movie.find_by!(title: 'New Movie').nominations.pluck(:category_id, :year)).to eq([[category.id, 2027]])
+      end
+
+      it 'keeps the ticked categories and the typed additional info when the film is invalid' do
+        info = { category.id => ['Sean Penn', 'Benicio del Toro'] }
+
+        post '/2027/movies', params: valid_params.deep_merge(
+          movie: { where_to_watch: '', category_ids: [category.id.to_s, ''], nomination_additional_info: info }
+        )
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('value="Sean Penn"', 'value="Benicio del Toro"')
+      end
+
+      it 'stores the typed additional info' do
+        info = { category.id => 'Cillian Murphy' }
+        post '/2027/movies', params: valid_params.deep_merge(
+          movie: { category_ids: [category.id.to_s, ''], nomination_additional_info: info }
+        )
+
+        expect(Movie.find_by!(title: 'New Movie').nominations.pluck(:additional_info)).to eq(['Cillian Murphy'])
+      end
+
+      it 'stores two typed values as two nominations' do
+        info = { category.id => ['Sean Penn', 'Benicio del Toro'] }
+        post '/2027/movies', params: valid_params.deep_merge(
+          movie: { category_ids: [category.id.to_s, ''], nomination_additional_info: info }
+        )
+
+        expect(Movie.find_by!(title: 'New Movie').nominations.pluck(:additional_info))
+          .to contain_exactly('Sean Penn', 'Benicio del Toro')
+      end
     end
   end
 
@@ -228,6 +266,15 @@ RSpec.describe 'Movies', type: :request do
 
       expect(movie.nominations.reload.order(:category_id).pluck(:category_id, :year))
         .to contain_exactly([category.id, 2025], [other_category.id, 2027])
+    end
+
+    it 'changes the additional info of a nomination that stays' do
+      info = { category.id => 'Cillian Murphy' }
+
+      patch "/2027/movies/#{movie.slug}",
+            params: { movie: { category_ids: [category.id.to_s, ''], nomination_additional_info: info } }
+
+      expect(movie.nominations.reload.pluck(:additional_info, :year)).to eq([['Cillian Murphy', 2025]])
     end
 
     it 'removes the nomination of an unticked category' do

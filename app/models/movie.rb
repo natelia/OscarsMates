@@ -58,16 +58,19 @@ class Movie < ApplicationRecord
     slug
   end
 
-  # Each listed category becomes one nomination for that year. A nomination that
-  # already exists keeps its own year; a category missing from the list loses its nomination.
-  def set_nominated_categories(category_ids, year:)
+  # Sets the film's nominations for the listed categories: a category without one
+  # gets it, an unticked category loses its. Each typed value belongs to one
+  # nomination, in order: filled saves, empty changes nothing, a value beyond the
+  # saved ones adds a nomination.
+  def set_nominated_categories(category_ids, year:, additional_info: {})
     category_ids = Array(category_ids).map(&:to_i).reject(&:zero?)
+    typed_by_category = additional_info.to_h.transform_keys(&:to_s)
 
     nominations.where.not(category_id: category_ids).destroy_all
-    listed = nominations.where(category_id: category_ids).pluck(:category_id)
-    (category_ids - listed).each do |category_id|
-      nomination = nominations.build(category_id: category_id, year: year)
-      nomination.save! if persisted?
+    existing = nominations.where(category_id: category_ids).order(:id).group_by(&:category_id)
+    category_ids.each do |category_id|
+      typed = Array(typed_by_category[category_id.to_s]).map { |value| value.to_s.strip }
+      set_nominations_for(category_id, existing.fetch(category_id, []), typed, year)
     end
   end
 
@@ -100,5 +103,22 @@ class Movie < ApplicationRecord
 
   def set_slug
     self.slug = title.parameterize
+  end
+
+  def set_nominations_for(category_id, existing_nominations, typed, year)
+    # The form sends one empty field for every category, ticked or not
+    return build_nomination(category_id, year) if existing_nominations.empty? && typed.compact_blank.empty?
+
+    existing_nominations.each_with_index do |nomination, index|
+      nomination.update!(additional_info: typed[index]) if typed[index].present?
+    end
+    typed.drop(existing_nominations.size).compact_blank.each do |value|
+      build_nomination(category_id, year, value)
+    end
+  end
+
+  def build_nomination(category_id, year, additional_info = nil)
+    nomination = nominations.build(category_id: category_id, year: year, additional_info: additional_info)
+    nomination.save! if persisted?
   end
 end
