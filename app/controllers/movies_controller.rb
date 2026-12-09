@@ -55,7 +55,7 @@ class MoviesController < ApplicationController
 
   def create
     attributes = movie_params
-    @movie = Movie.new(attributes.except(:category_ids, :additional_info))
+    @movie = Movie.new(attributes.except(:category_ids, :nomination_additional_info))
     assign_nominations(attributes)
     if @movie.save
       redirect_to movie_path(@movie, year: current_year), notice: 'Movie successfully created!'
@@ -66,7 +66,7 @@ class MoviesController < ApplicationController
 
   def update
     attributes = movie_params
-    @movie.assign_attributes(attributes.except(:category_ids, :additional_info))
+    @movie.assign_attributes(attributes.except(:category_ids, :nomination_additional_info))
     return render :edit, status: :unprocessable_content unless @movie.valid?
 
     ActiveRecord::Base.transaction do
@@ -108,13 +108,14 @@ class MoviesController < ApplicationController
   def assign_nominations(attributes)
     return unless attributes.key?(:category_ids)
 
-    @movie.set_nominated_categories(attributes[:category_ids], year: current_year,
-                                                               additional_info: attributes[:additional_info] || {})
+    typed_info = attributes[:nomination_additional_info] || {}
+    @movie.set_nominated_categories(attributes[:category_ids], year: current_year, additional_info: typed_info)
   end
 
   def movie_params
     params.expect(movie: [:title, :english_title, :where_to_watch, :runtime, :rating, :url, :picture_url,
-                          { genre_ids: [], category_ids: [], additional_info: {}, streaming_services_array: [] }])
+                          { genre_ids: [], category_ids: [], streaming_services_array: [],
+                            nomination_additional_info: {} }])
   end
 
   def calculate_progress
