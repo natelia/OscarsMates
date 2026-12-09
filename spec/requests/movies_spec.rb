@@ -31,6 +31,14 @@ RSpec.describe 'Movies', type: :request do
       expect(response.body).to include(movie.title)
     end
 
+    it 'makes every poster a link to the film' do
+      get '/2025/movies'
+
+      posters = response.body.scan('movie-card-poster-link').size
+      expect(posters).to be > 0
+      expect(posters).to eq(response.body.scan('class="movie-card ').size)
+    end
+
     it 'shows the nominations count when sorting by most nominated' do
       get '/2025/movies', params: { sort_by: 'most_nominated' }
 
