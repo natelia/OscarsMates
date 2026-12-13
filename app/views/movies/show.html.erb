@@ -1,13 +1,13 @@
 <main class="movie-details-page">
   <div class="container mx-auto px-4 py-8">
-    <%# Two-Column: Poster + Info with floating back button %>
-    <div class="grid gap-6 md:grid-cols-[300px_1fr] lg:grid-cols-[400px_1fr] mb-8">
-      <%# Left: Movie Poster with Watch Overlay %>
-      <div class="movie-poster-container">
-        <%# Back Button - floating to the left %>
-        <%= link_to @back_path, class: "back-button-movie-show", title: "Go back" do %>
-          <i data-lucide="arrow-left" style="color: var(--text-tertiary);"></i>
-        <% end %>
+    <%# Two-Column: Poster + Info with back button %>
+    <div class="relative mb-8">
+      <%= link_to @back_path, class: "back-button-movie-show", title: "Go back" do %>
+        <i data-lucide="arrow-left" style="color: var(--text-tertiary);"></i>
+      <% end %>
+      <div class="grid gap-6 sm:grid-cols-[220px_1fr] md:grid-cols-[280px_1fr] lg:grid-cols-[360px_1fr] xl:grid-cols-[400px_1fr] items-start">
+        <%# Left: Movie Poster with Watch Overlay %>
+        <div class="movie-poster-container w-full max-w-[260px] mx-auto sm:max-w-none sm:mx-0">
         <div class="movie-card <%= 'is-watched' if @review&.stars.present? %>"
              data-controller="movie-card"
              data-movie-id="<%= @movie.id %>"
@@ -61,7 +61,7 @@
       </div>
 
       <%# Right: Title, Pills, Stats & Info %>
-      <div class="movie-info-column">
+      <div class="movie-info-column min-w-0">
         <%# Title %>
         <div class="flex items-center gap-3 mb-2">
           <h1 class="page-title mb-0"><%= @movie.english_title %></h1>
@@ -147,6 +147,7 @@
         <% end %>
 
       </div>
+      </div>
     </div>
 
     <%# Nominated in Categories Section %>
@@ -211,9 +212,8 @@
 }
 
 .back-button-movie-show {
-  position: absolute;
-  left: -60px;
-  top: 0;
+  position: static;
+  margin-bottom: 1rem;
   width: 48px;
   height: 48px;
   border-radius: 50%;
@@ -234,10 +234,13 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-@media (max-width: 767px) {
+/* Float to the left only when the container leaves enough horizontal margin */
+@media (min-width: 1420px) and (max-width: 1535px), (min-width: 1680px) {
   .back-button-movie-show {
-    position: static;
-    margin-bottom: 1rem;
+    position: absolute;
+    left: -60px;
+    top: 0;
+    margin-bottom: 0;
   }
 }
 </style>
