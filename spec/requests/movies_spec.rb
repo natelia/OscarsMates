@@ -149,6 +149,31 @@ RSpec.describe 'Movies', type: :request do
 
       expect(response.body).to include("href=\"#{movies_path(year: 2025)}\"")
     end
+
+    it 'shows 3 reviews by default and hides the rest behind Show all, placing followed mates first' do
+      mate = create(:user, name: 'Close Mate')
+      Follow.create!(follower: user, followed: mate)
+      create(:review, movie: movie, user: mate, watched_on: 10.days.ago)
+      4.times { |i| create(:review, movie: movie, user: create(:user), watched_on: (i + 1).days.ago) }
+      sign_in(user)
+
+      get "/2025/movies/#{movie.slug}"
+
+      visible_part, hidden_part = response.body.split('data-expand-list-target="extra"', 2)
+      expect(visible_part.scan('profile-movie-item review-item').size).to eq(3)
+      expect(visible_part).to include('Close Mate')
+      expect(hidden_part.scan('profile-movie-item review-item').size).to eq(2)
+      expect(response.body).to include('Show all (5)')
+    end
+
+    it 'omits Show all when there are 3 or fewer reviews' do
+      3.times { create(:review, movie: movie, user: create(:user)) }
+
+      get "/2025/movies/#{movie.slug}"
+
+      expect(response.body.scan('profile-movie-item review-item').size).to eq(3)
+      expect(response.body).not_to include('Show all')
+    end
   end
 
   describe 'GET /:year/movies/new' do
