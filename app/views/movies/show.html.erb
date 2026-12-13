@@ -177,26 +177,18 @@
         <div class="profile-section-header">
           <i data-lucide="eye" class="text-muted"></i>
           <h2 class="profile-section-title">Watched by</h2>
-          <span class="profile-section-count"><%= @reviews.count %></span>
+          <span class="profile-section-count"><%= @reviews_count %></span>
         </div>
         <div class="profile-section-content">
           <% @reviews.each do |review| %>
-            <div class="profile-movie-item review-item">
-              <%= render "shared/avatar", user: review.user, size: :md %>
-              <div class="review-info">
-                <div class="flex items-center gap-3 mb-1">
-                  <%= link_to review.user.name, user_path(review.user), class: "font-semibold text-slate-900 hover:text-[var(--oscar-gold-dark)]" %>
-                  <div class="flex items-center gap-1">
-                    <%= render "shared/mate_rating", rating: review.stars, size: :sm %>
-                  </div>
-                </div>
-                <div class="text-sm text-muted mb-1">
-                  Watched on <%= review.watched_on.strftime('%B %d, %Y') %>
-                </div>
-                <% if review.comment.present? %>
-                  <p class="text-sm text-slate-700 mt-2"><%= review.comment %></p>
-                <% end %>
-              </div>
+            <%= render "reviews/review_item", review: review %>
+          <% end %>
+          <% if @reviews_count > @reviews.size %>
+            <div class="pt-2 flex justify-center">
+              <%= link_to movie_reviews_path(@movie, year: current_year), class: "btn-outline-oscar btn-sm inline-flex items-center gap-1.5" do %>
+                <span>See all <%= @reviews_count %> reviews</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              <% end %>
             </div>
           <% end %>
         </div>
