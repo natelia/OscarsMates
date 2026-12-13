@@ -1275,8 +1275,8 @@ review_data.each do |rev|
   )
 end
 
-# Enough reviews on F1 (24, spanning two pages) and Anora (8, single page) to
-# exercise the 5-review preview, mates-first ordering, and pagination locally.
+# Enough reviews on F1 (24) and Anora (8) to exercise the 3-review preview,
+# mates-first ordering, and Show all toggle locally.
 if (f1_movie = Movie.find_by(title: 'F1'))
   f1_comments = [
     'Loud, fast and surprisingly heartfelt.',

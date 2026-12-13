@@ -27,13 +27,4 @@ RSpec.describe MovieReviewsQuery do
 
     expect(result).to eq([mate_review, stranger_review])
   end
-
-  it 'returns only followed mates when scope is mates' do
-    mate_review = create(:review, movie: movie, user: mate, watched_on: 2.days.ago)
-    create(:review, movie: movie, user: stranger, watched_on: 1.day.ago)
-
-    result = described_class.new(movie, viewer: viewer, scope: :mates).results
-
-    expect(result).to eq([mate_review])
-  end
 end

@@ -173,22 +173,39 @@
 
     <%# Watched by Section %>
     <% if @reviews.present? %>
-      <div class="profile-section">
+      <% visible_reviews = @reviews.first(MoviesController::PREVIEW_REVIEWS_LIMIT) %>
+      <% extra_reviews = @reviews.drop(MoviesController::PREVIEW_REVIEWS_LIMIT) %>
+      <div class="profile-section"
+           <% if extra_reviews.any? %>
+             data-controller="expand-list"
+             data-expand-list-expand-label-value="Show all (<%= @reviews.size %>)"
+             data-expand-list-collapse-label-value="Show less"
+           <% end %>>
         <div class="profile-section-header">
           <i data-lucide="eye" class="text-muted"></i>
           <h2 class="profile-section-title">Watched by</h2>
-          <span class="profile-section-count"><%= @reviews_count %></span>
+          <span class="profile-section-count"><%= @reviews.size %></span>
         </div>
         <div class="profile-section-content">
-          <% @reviews.each do |review| %>
+          <% visible_reviews.each do |review| %>
             <%= render "reviews/review_item", review: review %>
           <% end %>
-          <% if @reviews_count > @reviews.size %>
+          <% if extra_reviews.any? %>
+            <div data-expand-list-target="extra" class="hidden">
+              <div class="flex flex-col gap-4">
+                <% extra_reviews.each do |review| %>
+                  <%= render "reviews/review_item", review: review %>
+                <% end %>
+              </div>
+            </div>
             <div class="pt-2 flex justify-center">
-              <%= link_to movie_reviews_path(@movie, year: current_year), class: "btn-outline-oscar btn-sm inline-flex items-center gap-1.5" do %>
-                <span>See all <%= @reviews_count %> reviews</span>
-                <i data-lucide="arrow-right" class="w-4 h-4"></i>
-              <% end %>
+              <button type="button"
+                      class="btn-outline-oscar btn-sm inline-flex items-center gap-1.5"
+                      aria-expanded="false"
+                      data-expand-list-target="button"
+                      data-action="click->expand-list#toggle">
+                <span data-expand-list-target="label">Show all (<%= @reviews.size %>)</span>
+              </button>
             </div>
           <% end %>
         </div>

@@ -60,3 +60,6 @@ application.register("category-highlight", CategoryHighlightController);
 
 import FeedbackFormController from "./feedback_form_controller";
 application.register("feedback-form", FeedbackFormController);
+
+import ExpandListController from "./expand_list_controller";
+application.register("expand-list", ExpandListController);

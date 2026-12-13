@@ -2,7 +2,7 @@
 # It allows users to view movies and admins to create, update, and delete movies.
 # rubocop:disable-next Metrics/ClassLength
 class MoviesController < ApplicationController
-  PREVIEW_REVIEWS_LIMIT = 5
+  PREVIEW_REVIEWS_LIMIT = 3
   MOVIE_TRANSIENT_PATH_PATTERNS = [
     %r{\A/\d{4}/movies/[^/]+/edit\z},
     %r{\A/\d{4}/movies/[^/]+/reviews/(?:new|\d+/edit)\z}
@@ -44,9 +44,7 @@ class MoviesController < ApplicationController
                         .where(nominations: { movie_id: @movie.id, year: current_year })
                         .distinct
                         .order(:name)
-    reviews = MovieReviewsQuery.new(@movie, viewer: current_user).results
-    @reviews_count = reviews.count
-    @reviews = reviews.limit(PREVIEW_REVIEWS_LIMIT)
+    @reviews = MovieReviewsQuery.new(@movie, viewer: current_user).results.to_a
     set_users_specific_data if current_user
   end
 

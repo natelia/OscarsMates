@@ -1,24 +1,15 @@
 # ReviewsController handles the creation and deletion of reviews for movies.
 # It ensures that only signed-in users can create or delete reviews.
 class ReviewsController < ApplicationController
-  REVIEWS_PER_PAGE = 20
   REVIEW_FORM_PATH_PATTERN = %r{\A/\d{4}/movies/[^/]+/reviews/(?:new|\d+/edit)\z}
 
   before_action :require_year
-  before_action :require_signin, except: %i[index]
+  before_action :require_signin
   before_action :set_movie
   before_action :set_return_to_path, only: %i[new edit]
 
   def index
-    @scope = selected_scope
-    @all_reviews_count = @movie.reviews.count
-    @mates_reviews_count = current_user ? @movie.reviews.where(user_id: current_user.following_ids).count : 0
-    @total_reviews_count = @scope == :mates ? @mates_reviews_count : @all_reviews_count
-    @total_pages = (@total_reviews_count.to_f / REVIEWS_PER_PAGE).ceil
-    @page = clamped_page(@total_pages)
-
-    scoped_reviews = MovieReviewsQuery.new(@movie, viewer: current_user, scope: @scope).results
-    @reviews = scoped_reviews.limit(REVIEWS_PER_PAGE).offset((@page - 1) * REVIEWS_PER_PAGE)
+    @reviews = @movie.reviews
   end
 
   def new
@@ -91,20 +82,7 @@ class ReviewsController < ApplicationController
   end
 
   def set_movie
-    @movie = if action_name == 'index' && current_user_admin?
-               Movie.find_by!(slug: params.expect(:movie_id))
-             else
-               Movie.for_year(current_year).find_by!(slug: params.expect(:movie_id))
-             end
-  end
-
-  def selected_scope
-    params[:scope] == 'mates' && current_user ? :mates : :all
-  end
-
-  def clamped_page(total_pages)
-    requested = [params[:page].to_i, 1].max
-    total_pages.positive? ? [requested, total_pages].min : 1
+    @movie = Movie.for_year(current_year).find_by!(slug: params.expect(:movie_id))
   end
 
   def find_review

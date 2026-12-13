@@ -10,44 +10,6 @@ RSpec.describe 'Reviews', type: :request do
     post create_session_path, params: { email: user.email, password: 'password' }
   end
 
-  describe 'GET /:year/movies/:movie_id/reviews' do
-    it 'is accessible to guests and shows reviews for the movie' do
-      reviewer = create(:user, name: 'Guest Visible Reviewer')
-      create(:review, movie: movie, user: reviewer, comment: 'Loved the ending')
-
-      get "/2025/movies/#{movie.slug}/reviews"
-
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include('Guest Visible Reviewer', 'Loved the ending')
-    end
-
-    it 'paginates reviews at 20 per page' do
-      22.times { |i| create(:review, movie: movie, user: create(:user), watched_on: (i + 1).hours.ago) }
-
-      get "/2025/movies/#{movie.slug}/reviews"
-      expect(response.body.scan('profile-movie-item review-item').size).to eq(20)
-      expect(response.body).to include('Page 1 of 2')
-
-      get "/2025/movies/#{movie.slug}/reviews", params: { page: 2 }
-      expect(response.body.scan('profile-movie-item review-item').size).to eq(2)
-      expect(response.body).to include('Page 2 of 2')
-    end
-
-    it 'filters to followed mates when scope is mates' do
-      mate = create(:user, name: 'Followed Mate')
-      stranger = create(:user, name: 'Random Viewer')
-      Follow.create!(follower: user, followed: mate)
-      create(:review, movie: movie, user: mate)
-      create(:review, movie: movie, user: stranger)
-      sign_in(user)
-
-      get "/2025/movies/#{movie.slug}/reviews", params: { scope: 'mates' }
-
-      expect(response.body).to include('Followed Mate')
-      expect(response.body).not_to include('Random Viewer')
-    end
-  end
-
   describe 'POST /:year/movies/:movie_id/reviews' do
     let(:valid_params) do
       {
