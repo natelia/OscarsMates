@@ -3,12 +3,18 @@
 
 Rails.logger.debug 'Creating Users...'
 User.destroy_all
-User.create!(name: 'admin', email: 'admin@example.com', password: 'password', admin: true)
+admin = User.create!(name: 'admin', email: 'admin@example.com', password: 'password', admin: true)
 user1 = User.create!(name: 'user', email: 'user@example.com', password: 'password', admin: false)
 user2 = User.create!(name: 'alice', email: 'alice@example.com', password: 'password', admin: false)
 user3 = User.create!(name: 'bob', email: 'bob@example.com', password: 'password', admin: false)
 user4 = User.create!(name: 'charlie', email: 'charlie@example.com', password: 'password', admin: false)
 user5 = User.create!(name: 'diana', email: 'diana@example.com', password: 'password', admin: false)
+extra_reviewers = %w[
+  elena frank grace henry iris jack kate leo maya noah
+  olivia paul quinn rosa sam tina uma victor wendy zane
+].map do |name|
+  User.create!(name: name, email: "#{name}@example.com", password: 'password', admin: false)
+end
 
 Rails.logger.debug 'Creating Categories...'
 Category.destroy_all
@@ -1269,10 +1275,58 @@ review_data.each do |rev|
   )
 end
 
+# Enough reviews on F1 (24, spanning two pages) and Anora (8, single page) to
+# exercise the 5-review preview, mates-first ordering, and pagination locally.
+if (f1_movie = Movie.find_by(title: 'F1'))
+  f1_comments = [
+    'Loud, fast and surprisingly heartfelt.',
+    'Best sound design of the year.',
+    'Worth seeing on the biggest screen possible.',
+    'Predictable plot, thrilling race sequences.',
+    'The cockpit camera work sells every lap.',
+    'Pure summer blockbuster craft.',
+    'A bit long in the middle, great finale.',
+    nil
+  ]
+  [user2, user5].each_with_index do |mate, index|
+    Review.create!(
+      user: mate,
+      movie: f1_movie,
+      stars: 8 + (index % 2),
+      comment: f1_comments[index],
+      watched_on: (30 - (index * 5)).days.ago
+    )
+  end
+  ([user1, user4] + extra_reviewers.first(19)).each_with_index do |reviewer, index|
+    Review.create!(
+      user: reviewer,
+      movie: f1_movie,
+      stars: 6 + (index % 5),
+      comment: f1_comments[(index + 2) % f1_comments.size],
+      watched_on: (21 - index).days.ago
+    )
+  end
+end
+
+if (anora_movie = Movie.find_by(title: 'Anora'))
+  ([user2, user3, user4, user5] + extra_reviewers.first(3)).each_with_index do |reviewer, index|
+    Review.create!(
+      user: reviewer,
+      movie: anora_movie,
+      stars: 7 + (index % 4),
+      comment: index.even? ? 'Sharp, funny and devastating in the final minutes.' : nil,
+      watched_on: (14 - index).days.ago
+    )
+  end
+end
+
 Rails.logger.debug 'Creating Follows...'
 Follow.destroy_all
 
 follow_data = [
+  { follower: admin, followed: user2 },
+  { follower: admin, followed: user3 },
+  { follower: admin, followed: user5 },
   { follower: user1, followed: user2 },
   { follower: user1, followed: user3 },
   { follower: user2, followed: user3 },
