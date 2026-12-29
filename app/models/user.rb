@@ -2,6 +2,7 @@
 class User < ApplicationRecord
   has_secure_password
   has_secure_token :session_token
+  has_secure_token :invite_code
   has_one_attached :avatar
 
   before_validation :normalize_email
@@ -26,6 +27,7 @@ class User < ApplicationRecord
 
   validates :name, presence: true
   validates :session_token, presence: true, uniqueness: true
+  validates :invite_code, presence: true, uniqueness: true
   validates :email, presence: true,
                     format: { with: /\A\S+@\S+\z/ },
                     uniqueness: { case_sensitive: false }

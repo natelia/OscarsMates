@@ -72,6 +72,26 @@
       </div>
     </div>
 
+    <% if @invite_link %>
+      <div class="profile-section mt-6">
+        <div class="profile-section-header">
+          <i data-lucide="user-plus" class="text-muted"></i>
+          <h2 class="profile-section-title">Invite mates</h2>
+        </div>
+        <div class="profile-section-content">
+          <p class="text-sm text-muted mb-0">
+            Send this link to a friend. When they sign up with it, the two of you follow each other.
+          </p>
+          <input type="text"
+                 readonly
+                 value="<%= @invite_link %>"
+                 class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-700 bg-slate-50"
+                 aria-label="Your invite link"
+                 onfocus="this.select()">
+        </div>
+      </div>
+    <% end %>
+
     <%# Content Sections %>
     <div class="profile-sections mt-8">
       <% if @reviews.present? %>

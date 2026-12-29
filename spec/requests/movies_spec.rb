@@ -31,6 +31,14 @@ RSpec.describe 'Movies', type: :request do
       expect(response.body).to include(movie.title)
     end
 
+    it 'makes every poster a link to the film' do
+      get '/2025/movies'
+
+      posters = response.body.scan('movie-card-poster-link').size
+      expect(posters).to be > 0
+      expect(posters).to eq(response.body.scan('class="movie-card ').size)
+    end
+
     it 'shows the nominations count when sorting by most nominated' do
       get '/2025/movies', params: { sort_by: 'most_nominated' }
 
@@ -140,6 +148,32 @@ RSpec.describe 'Movies', type: :request do
       }
 
       expect(response.body).to include("href=\"#{movies_path(year: 2025)}\"")
+    end
+
+    it 'shows 3 reviews by default and hides the rest behind Show all, placing followed mates first' do
+      mate = create(:user, name: 'Close Mate')
+      Follow.create!(follower: user, followed: mate)
+      create(:review, movie: movie, user: mate, watched_on: 10.days.ago)
+      4.times { |i| create(:review, movie: movie, user: create(:user), watched_on: (i + 1).days.ago) }
+      sign_in(user)
+
+      get "/2025/movies/#{movie.slug}"
+
+      visible_part, hidden_part = response.body.split('id="watched-by-more-0"', 2)
+      expect(visible_part.scan('profile-movie-item review-item').size).to eq(3)
+      expect(visible_part).to include('Close Mate', 'Show 2 more')
+      expect(hidden_part.scan('profile-movie-item review-item').size).to eq(2)
+      expect(response.body).to include('data-hs-collapse="#watched-by-more-0"')
+      expect(response.body).not_to include('Show less')
+    end
+
+    it 'omits Show more when there are 3 or fewer reviews' do
+      3.times { create(:review, movie: movie, user: create(:user)) }
+
+      get "/2025/movies/#{movie.slug}"
+
+      expect(response.body.scan('profile-movie-item review-item').size).to eq(3)
+      expect(response.body).not_to include('Show more')
     end
   end
 

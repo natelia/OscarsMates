@@ -1,0 +1,13 @@
+<%# One step of the Show more chain. locals: chunks (arrays of reviews), index %>
+<div id="watched-by-more-<%= index %>"
+     class="hs-collapse hidden w-full overflow-hidden transition-[height] duration-300">
+  <div class="flex flex-col gap-4">
+    <% chunks[index].each do |review| %>
+      <%= render "reviews/review_item", review: review %>
+    <% end %>
+    <% if chunks[index + 1] %>
+      <%= render "reviews/show_more_button", target_id: "#watched-by-more-#{index + 1}", count: chunks[index + 1].size %>
+      <%= render "reviews/more_reviews", chunks: chunks, index: index + 1 %>
+    <% end %>
+  </div>
+</div>
