@@ -32,6 +32,8 @@ class Movie < ApplicationRecord
   validates :rating, presence: true, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 10 }
   validates :url, presence: true
   validates :picture_url, presence: true
+  validates :trailer_url, format: { with: %r{\Ahttps?://\S+\z}, message: 'must start with http:// or https://' },
+                          allow_blank: true
 
   scope :for_year, lambda { |year|
     joins(:nominations).where(nominations: { year: year }).distinct
