@@ -1,6 +1,7 @@
 # UsersController manages the user resources, including creating new users,
 # viewing user details, editing user profiles, and deleting users. It ensures
 # that only authenticated and authorized users can perform certain actions.
+# rubocop:disable-next Metrics/ClassLength
 class UsersController < ApplicationController
   rescue_from ActiveRecord::RecordNotUnique, with: :render_taken_email
 
@@ -45,6 +46,7 @@ class UsersController < ApplicationController
   def show
     @user = User.find(params.expect(:id))
     year = current_year || default_year
+    @invite_link = signup_url(invite: @user.invite_code) if current_user?(@user)
     @reviews = @user.reviews_for_year(year).includes(:movie).order(watched_on: :desc, created_at: :desc)
     @favorite_movies = @user.favorite_movies.for_year(year)
     @progress = UserProgressService.new(@user, year).progress
@@ -53,15 +55,33 @@ class UsersController < ApplicationController
 
   def new
     @user = User.new
+    @inviter = User.find_by(invite_code: params[:invite])
+    return unless @inviter && current_user
+
+    # An invite link only helps someone without an account. A signed-in visitor
+    # gets the inviter's profile, where the Follow button is.
+    if current_user == @inviter
+      return redirect_to root_path, notice: 'This is your own invite link. Send it to a friend.'
+    end
+
+    already_following = current_user.following.include?(@inviter)
+    redirect_to user_path(@inviter),
+                notice: if already_following
+                          "You already follow #{@inviter.name}."
+                        else
+                          "#{@inviter.name} invited you. Follow them to become mates."
+                        end
   end
 
   def edit; end
 
   def create
     @user = User.new(user_params)
+    @inviter = User.find_by(invite_code: params[:invite_code])
     if @user.save
       session[:user_id] = @user.id
-      redirect_to root_path, notice: 'Thanks for signing up!'
+      follow_each_other(@user, @inviter)
+      redirect_to root_path, notice: signup_notice(@inviter)
     else
       render :new, status: :unprocessable_content
     end
@@ -116,6 +136,21 @@ class UsersController < ApplicationController
   end
 
   private
+
+  # The invite link is the inviter's promise to follow back, so the new account
+  # starts with a mate on both sides.
+  def follow_each_other(user, inviter)
+    return unless inviter
+
+    Follow.find_or_create_by!(follower: inviter, followed: user)
+    Follow.find_or_create_by!(follower: user, followed: inviter)
+  end
+
+  def signup_notice(inviter)
+    return 'Thanks for signing up!' unless inviter
+
+    "Thanks for signing up! You and #{inviter.name} follow each other now."
+  end
 
   # The slower of two requests with the same address gets the message of any duplicate.
   def render_taken_email(_exception = nil)
