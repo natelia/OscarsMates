@@ -22,17 +22,22 @@
     <% end %>
   <% end %>
 
-  <%# Movie poster container with overlay %>
+  <%# Movie poster container with overlay. Off the Nominations page the poster
+      opens the film; there the whole card picks the film instead. %>
   <div class="movie-card-poster-container">
-    <% if movie.picture_url.present? %>
-      <img src="<%= movie.picture_url %>"
-           alt="<%= movie.title %>"
-           class="movie-card-poster"
-           loading="lazy">
-    <% else %>
+    <% poster = if movie.picture_url.present?
+                  image_tag(movie.picture_url, alt: movie.title, class: "movie-card-poster", loading: "lazy")
+                else %>
       <div class="movie-card-poster flex items-center justify-center bg-gold-light">
         <i data-lucide="film" class="text-muted text-4xl"></i>
       </div>
+    <% end %>
+    <% if pick_count.nil? %>
+      <%= link_to movie_path(movie, year: current_year, back_to: request.fullpath), class: "movie-card-poster-link" do %>
+        <%= poster %>
+      <% end %>
+    <% else %>
+      <%= poster %>
     <% end %>
 
     <%# Hover overlay with actions (desktop only) %>
