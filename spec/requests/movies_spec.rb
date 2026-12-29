@@ -93,6 +93,13 @@ RSpec.describe 'Movies', type: :request do
         expect(response.body).to include('No results for')
       end
 
+      it 'opens the rating overlay from the Watched button instead of a page' do
+        get '/2025/movies'
+
+        expect(response.body).to include('id="rating-modal"', '<turbo-frame id="rating_modal">')
+        expect(response.body).to include('data-hs-overlay="#rating-modal" data-turbo-frame="rating_modal"')
+      end
+
       it 'does not congratulate while a movie of the year is unwatched' do
         get '/2025/movies'
 

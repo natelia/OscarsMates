@@ -10,6 +10,43 @@ RSpec.describe 'Reviews', type: :request do
     post create_session_path, params: { email: user.email, password: 'password' }
   end
 
+  describe 'GET /:year/movies/:movie_id/reviews/new' do
+    before { sign_in(user) }
+
+    it 'renders the whole page for a browser' do
+      get "/2025/movies/#{movie.slug}/reviews/new"
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('new-review', 'Mark as Watched')
+    end
+
+    it 'renders only the overlay content for the rating frame' do
+      get "/2025/movies/#{movie.slug}/reviews/new", headers: { 'Turbo-Frame' => 'rating_modal' }
+
+      expect(response.body).to include('<turbo-frame id="rating_modal">', 'Mark as watched', 'Mark as Watched')
+      expect(response.body).not_to include('new-review')
+    end
+  end
+
+  describe 'GET /:year/movies/:movie_id/reviews/:id/edit' do
+    let!(:review) { create(:review, user: user, movie: movie, stars: 8) }
+
+    before { sign_in(user) }
+
+    it 'renders the whole page for a browser' do
+      get "/2025/movies/#{movie.slug}/reviews/#{review.id}/edit"
+
+      expect(response.body).to include('new-review', 'Update', 'Unwatch!')
+    end
+
+    it 'renders the overlay content with the rating and Unwatch for the rating frame' do
+      get "/2025/movies/#{movie.slug}/reviews/#{review.id}/edit", headers: { 'Turbo-Frame' => 'rating_modal' }
+
+      expect(response.body).to include('<turbo-frame id="rating_modal">', 'Your rating', 'Update', 'Unwatch!')
+      expect(response.body).not_to include('new-review')
+    end
+  end
+
   describe 'POST /:year/movies/:movie_id/reviews' do
     let(:valid_params) do
       {

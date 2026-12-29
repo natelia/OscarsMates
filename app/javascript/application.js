@@ -36,3 +36,6 @@ document.addEventListener("turbo:render", initPreline);
 document.addEventListener("turbo:load", initPreline);
 document.addEventListener("turbo:render", initLucideIcons);
 document.addEventListener("turbo:load", initLucideIcons);
+
+// Content fetched into a Turbo frame, like the review form in the rating overlay
+document.addEventListener("turbo:frame-load", initLucideIcons);
