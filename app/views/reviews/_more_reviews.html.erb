@@ -1,0 +1,23 @@
+<%# One step of the Show more chain. locals: chunks (arrays of reviews), index %>
+<% chunk = chunks[index] %>
+<div id="watched-by-more-<%= index %>"
+     class="hs-collapse hidden w-full overflow-hidden transition-[height] duration-300">
+  <div class="flex flex-col gap-4">
+    <% chunk.each do |review| %>
+      <%= render "reviews/review_item", review: review %>
+    <% end %>
+    <% if chunks[index + 1] %>
+      <% remaining = chunks.drop(index + 1).sum(&:size) %>
+      <div class="flex justify-center">
+        <button type="button"
+                class="hs-collapse-toggle [.open&]:hidden btn-outline-oscar btn-sm inline-flex items-center gap-1.5"
+                data-hs-collapse="#watched-by-more-<%= index + 1 %>"
+                aria-expanded="false"
+                aria-controls="watched-by-more-<%= index + 1 %>">
+          Show more (<%= remaining %> more)
+        </button>
+      </div>
+      <%= render "reviews/more_reviews", chunks: chunks, index: index + 1 %>
+    <% end %>
+  </div>
+</div>

@@ -159,20 +159,20 @@ RSpec.describe 'Movies', type: :request do
 
       get "/2025/movies/#{movie.slug}"
 
-      visible_part, hidden_part = response.body.split('id="watched-by-extra"', 2)
+      visible_part, hidden_part = response.body.split('id="watched-by-more-0"', 2)
       expect(visible_part.scan('profile-movie-item review-item').size).to eq(3)
-      expect(visible_part).to include('Close Mate')
+      expect(visible_part).to include('Close Mate', 'Show more (2 more)', 'Show less')
       expect(hidden_part.scan('profile-movie-item review-item').size).to eq(2)
-      expect(response.body).to include('data-hs-collapse="#watched-by-extra"', 'Show all (5)', 'Show less')
+      expect(response.body).to include('data-hs-collapse="#watched-by-more-0"')
     end
 
-    it 'omits Show all when there are 3 or fewer reviews' do
+    it 'omits Show more when there are 3 or fewer reviews' do
       3.times { create(:review, movie: movie, user: create(:user)) }
 
       get "/2025/movies/#{movie.slug}"
 
       expect(response.body.scan('profile-movie-item review-item').size).to eq(3)
-      expect(response.body).not_to include('Show all')
+      expect(response.body).not_to include('Show more')
     end
   end
 

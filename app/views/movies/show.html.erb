@@ -186,24 +186,18 @@
             <%= render "reviews/review_item", review: review %>
           <% end %>
           <% if extra_reviews.any? %>
-            <div id="watched-by-extra"
-                 class="hs-collapse hidden w-full overflow-hidden transition-[height] duration-300">
-              <div class="flex flex-col gap-4">
-                <% extra_reviews.each do |review| %>
-                  <%= render "reviews/review_item", review: review %>
-                <% end %>
-              </div>
-            </div>
+            <% chunks = extra_reviews.each_slice(MoviesController::SHOW_MORE_REVIEWS_SIZE).to_a %>
             <div class="pt-2 flex justify-center">
               <button type="button"
                       class="hs-collapse-toggle btn-outline-oscar btn-sm inline-flex items-center gap-1.5"
-                      data-hs-collapse="#watched-by-extra"
+                      data-hs-collapse="#watched-by-more-0"
                       aria-expanded="false"
-                      aria-controls="watched-by-extra">
-                <span class="hs-collapse-open:hidden">Show all (<%= @reviews.size %>)</span>
+                      aria-controls="watched-by-more-0">
+                <span class="hs-collapse-open:hidden">Show more (<%= extra_reviews.size %> more)</span>
                 <span class="hidden hs-collapse-open:inline">Show less</span>
               </button>
             </div>
+            <%= render "reviews/more_reviews", chunks: chunks, index: 0 %>
           <% end %>
         </div>
       </div>

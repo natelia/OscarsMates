@@ -3,6 +3,7 @@
 # rubocop:disable-next Metrics/ClassLength
 class MoviesController < ApplicationController
   PREVIEW_REVIEWS_LIMIT = 3
+  SHOW_MORE_REVIEWS_SIZE = 5
   MOVIE_TRANSIENT_PATH_PATTERNS = [
     %r{\A/\d{4}/movies/[^/]+/edit\z},
     %r{\A/\d{4}/movies/[^/]+/reviews/(?:new|\d+/edit)\z}
