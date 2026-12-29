@@ -1,4 +1,15 @@
 module MoviesHelper
+  TRAILER_SERVICES = {
+    'youtube.com' => 'YouTube',
+    'youtu.be' => 'YouTube',
+    'vimeo.com' => 'Vimeo'
+  }.freeze
+
+  def trailer_service_name(url)
+    host = URI.parse(url.to_s).host.to_s.delete_prefix('www.')
+    TRAILER_SERVICES.fetch(host, host)
+  end
+
   def average_stars(movie)
     if movie.average_stars.zero?
       content_tag(:strong, 'No reviews')
