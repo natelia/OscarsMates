@@ -1,0 +1,6 @@
+<%# For a signed-in user who follows nobody: takes them to their own invite link. %>
+<% if current_user && current_user.following.empty? %>
+  <%= link_to user_path(current_user, anchor: "invite-mates"), class: "btn-outline-oscar btn-sm inline-flex items-center gap-1.5" do %>
+    <i data-lucide="user-plus" class="w-4 h-4"></i> Invite mates
+  <% end %>
+<% end %>

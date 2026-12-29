@@ -73,7 +73,7 @@
     </div>
 
     <% if @invite_link %>
-      <div class="profile-section mt-6">
+      <div class="profile-section mt-6" id="invite-mates">
         <div class="profile-section-header">
           <i data-lucide="user-plus" class="text-muted"></i>
           <h2 class="profile-section-title">Invite mates</h2>
@@ -88,6 +88,7 @@
                  class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-700 bg-slate-50"
                  aria-label="Your invite link"
                  onfocus="this.select()">
+          <div class="flex flex-wrap gap-2"></div>
         </div>
       </div>
     <% end %>
