@@ -20,6 +20,23 @@ RSpec.describe User, type: :model do
     expect(user).not_to be_valid
   end
 
+  describe 'invite code' do
+    it 'is set on creation and differs between users' do
+      other = described_class.create!(name: 'Other', email: 'other@example.com', password: 'password')
+
+      expect(user.invite_code).to be_present
+      expect(user.invite_code).not_to eq(other.invite_code)
+    end
+
+    it 'must be unique' do
+      duplicate = described_class.new(name: 'Duplicate', email: 'duplicate@example.com', password: 'password',
+                                      invite_code: user.invite_code)
+
+      expect(duplicate).not_to be_valid
+      expect(duplicate.errors[:invite_code]).to be_present
+    end
+  end
+
   describe 'email' do
     it 'rejects an address that differs only by letter case' do
       create(:user, email: 'me@example.com')

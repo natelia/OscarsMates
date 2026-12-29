@@ -119,6 +119,7 @@ RSpec.describe 'Users', type: :request do
     it 'reports a taken address instead of a server error when two sign-ups race' do
       racer = lambda do |user|
         User.insert_all([{ name: 'Racer', email: user.email, session_token: SecureRandom.hex(12), admin: false,
+                           invite_code: SecureRandom.base58(24),
                            created_at: Time.current, updated_at: Time.current }])
       end
       User.set_callback(:create, :before, racer)
@@ -138,6 +139,7 @@ RSpec.describe 'Users', type: :request do
     it 'reports a taken address instead of a server error when a change to it races another account' do
       racer = lambda do |_user|
         User.insert_all([{ name: 'Racer', email: 'new@example.com', session_token: SecureRandom.hex(12), admin: false,
+                           invite_code: SecureRandom.base58(24),
                            created_at: Time.current, updated_at: Time.current }])
       end
       User.set_callback(:update, :before, racer)

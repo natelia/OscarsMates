@@ -3,8 +3,15 @@
     <div class="mx-auto max-w-2xl">
       <h1 class="text-center text-2xl font-semibold text-slate-900">Sign Up</h1>
 
+      <% if @inviter %>
+        <div class="mt-6 rounded-lg border border-[var(--oscar-gold)] bg-[var(--oscar-gold-light)] p-4 text-sm text-slate-700">
+          You're joining on <strong class="text-slate-900"><%= @inviter.name %></strong>'s invitation.
+          After you sign up, the two of you follow each other.
+        </div>
+      <% end %>
+
       <div class="mt-8">
-        <%= render "form", user: @user %>
+        <%= render "form", user: @user, inviter: @inviter %>
       </div>
     </div>
   </div>
