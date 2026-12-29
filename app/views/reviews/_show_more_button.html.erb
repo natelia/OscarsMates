@@ -1,0 +1,8 @@
+<%# One "Show N more" step. locals: target_id, count %>
+<button type="button"
+        class="hs-collapse-toggle [.open&]:hidden w-full flex justify-center pt-2"
+        data-hs-collapse="<%= target_id %>"
+        aria-expanded="false"
+        aria-controls="<%= target_id.delete_prefix('#') %>">
+  <span class="btn-outline-oscar btn-sm inline-flex items-center gap-1.5">Show <%= count %> more</span>
+</button>

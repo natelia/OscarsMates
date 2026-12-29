@@ -161,9 +161,10 @@ RSpec.describe 'Movies', type: :request do
 
       visible_part, hidden_part = response.body.split('id="watched-by-more-0"', 2)
       expect(visible_part.scan('profile-movie-item review-item').size).to eq(3)
-      expect(visible_part).to include('Close Mate', 'Show more (2 more)', 'Show less')
+      expect(visible_part).to include('Close Mate', 'Show 2 more')
       expect(hidden_part.scan('profile-movie-item review-item').size).to eq(2)
       expect(response.body).to include('data-hs-collapse="#watched-by-more-0"')
+      expect(response.body).not_to include('Show less')
     end
 
     it 'omits Show more when there are 3 or fewer reviews' do
