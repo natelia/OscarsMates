@@ -47,8 +47,6 @@ class UsersController < ApplicationController
     year = current_year || default_year
     @reviews = @user.reviews_for_year(year).includes(:movie).order(watched_on: :desc, created_at: :desc)
     @favorite_movies = @user.favorite_movies.for_year(year)
-    @progress = UserProgressService.new(@user, year).progress
-    @top_rated_movies = @user.reviews_for_year(year).order(stars: :desc).limit(3).map(&:movie)
   end
 
   def new
