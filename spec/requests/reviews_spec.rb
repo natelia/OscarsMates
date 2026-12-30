@@ -94,6 +94,69 @@ RSpec.describe 'Reviews', type: :request do
     end
   end
 
+  describe 'saving from the rating overlay' do
+    let(:frame_headers) { { 'Turbo-Frame' => 'rating_modal' } }
+
+    context 'when the date is in the future' do
+      let(:params) do
+        { return_to: '/2025/movies', review: { stars: 8, watched_on: 1.day.from_now } }
+      end
+
+      it 'answers the frame with the form and the error' do
+        sign_in(user)
+
+        post "/2025/movies/#{movie.slug}/reviews", params: params, headers: frame_headers
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('<turbo-frame id="rating_modal">', 'Watched on can&#39;t be in the future')
+      end
+
+      it 'answers a browser with the page and the error' do
+        sign_in(user)
+
+        post "/2025/movies/#{movie.slug}/reviews", params: params
+
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include('new-review', 'Watched on can&#39;t be in the future')
+      end
+    end
+
+    it 'closes the overlay and refreshes the page in place after a save' do
+      sign_in(user)
+
+      post "/2025/movies/#{movie.slug}/reviews",
+           params: { return_to: '/2025/movies', review: { stars: 8, watched_on: Time.current } },
+           headers: frame_headers
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('<turbo-frame id="rating_modal">', 'data-saved')
+      expect(flash[:notice]).to eq('Thanks for your review!')
+
+      get '/2025/movies'
+
+      expect(response.body).to include('Thanks for your review!')
+      expect(Review.last.user).to eq(user)
+    end
+
+    it 'does the same after an update' do
+      review = create(:review, user: user, movie: movie, stars: 8)
+      sign_in(user)
+
+      patch "/2025/movies/#{movie.slug}/reviews/#{review.id}",
+            params: { return_to: '/2025/movies', review: { stars: 9, watched_on: Time.current } },
+            headers: frame_headers
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('<turbo-frame id="rating_modal">', 'data-saved')
+      expect(flash[:notice]).to eq('Review updated!')
+
+      get '/2025/movies'
+
+      expect(response.body).to include('Review updated!')
+      expect(review.reload.stars).to eq(9)
+    end
+  end
+
   describe 'DELETE /:year/movies/:movie_id/reviews/:id' do
     let!(:review) { create(:review, user: user, movie: movie) }
 

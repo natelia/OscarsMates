@@ -1091,6 +1091,11 @@ body:has(.movies-page-empty) {
   color: white;
 }
 
+.date-day-disabled {
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+
 .date-selected {
   background-color: var(--oscar-gold);
   color: white;
