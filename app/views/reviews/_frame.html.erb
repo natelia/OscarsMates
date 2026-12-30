@@ -1,4 +1,3 @@
-<%# The review form for the rating overlay. Turbo takes this frame out of the response. %>
 <%= turbo_frame_tag "rating_modal" do %>
   <div class="flex items-start gap-3 p-4 pr-12 border-b border-[var(--border-color)]">
     <% if @movie.picture_url.present? %>
