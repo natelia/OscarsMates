@@ -113,6 +113,8 @@
             <i data-lucide="users"></i>
             <% if mates_avg > 0 %>
               <span>Mates: <strong><%= number_with_precision(mates_avg, precision: 1) %></strong>/<%= mates_count %> <%= 'mate'.pluralize(mates_count) %> voted</span>
+            <% elsif current_user && current_user.following.empty? %>
+              <span>Mates: <%= link_to "invite a mate", user_path(current_user, anchor: "invite-mates"), class: "underline hover:text-[var(--oscar-gold-dark)]" %></span>
             <% else %>
               <span class="text-muted">Mates: –</span>
             <% end %>

@@ -13,7 +13,10 @@
   <% elsif empty_year? %>
     <%= render 'shared/empty_year' %>
   <% else %>
-    <p class="text-center text-sm text-slate-500">No reviews from your mates yet.</p>
+    <div class="text-center">
+      <p class="text-sm text-slate-500 mb-3">No reviews from your mates yet.</p>
+      <%= render "shared/invite_mates" %>
+    </div>
   <% end %>
 
   <%# Back to Top %>

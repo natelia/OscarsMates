@@ -60,3 +60,6 @@ application.register("category-highlight", CategoryHighlightController);
 
 import FeedbackFormController from "./feedback_form_controller";
 application.register("feedback-form", FeedbackFormController);
+
+import ClipboardController from "./clipboard_controller";
+application.register("clipboard", ClipboardController);

@@ -100,6 +100,13 @@
       </div>
     </div>
 
+    <% if @scope == :mates && current_user && current_user.following.empty? %>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 rounded-lg border border-[var(--border-color)] bg-white p-4 text-sm text-slate-600">
+        <span>You follow no mates yet, so the ranking lists only you.</span>
+        <%= render "shared/invite_mates" %>
+      </div>
+    <% end %>
+
     <%# Ranking List %>
     <% if @ranked_users.any? %>
       <div class="ranking-list" data-ranking-filter-target="rankingList">

@@ -1252,6 +1252,11 @@ body:has(.movies-page-empty) {
   }
 }
 
+.btn-oscar.copied,
+.btn-oscar.copied:hover:not(:disabled) {
+  background: var(--green-500);
+}
+
 /* Small button variant */
 .btn-sm {
   padding: var(--spacing-xs) var(--spacing-md);

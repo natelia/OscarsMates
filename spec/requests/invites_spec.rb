@@ -20,13 +20,13 @@ RSpec.describe 'Invites', type: :request do
       banner = %(You're joining on <strong class="text-slate-900">Natalia</strong>'s invitation.)
       expect(response.body).to include(banner)
       expect(response.body).to include(%(name="invite_code" value="#{inviter.invite_code}"))
+      expect(response.body).to include('avatar-component')
     end
 
     it 'shows a plain sign-up form without a valid code' do
       get signup_path, params: { invite: 'no-such-code' }
 
-      expect(response.body).not_to include('invitation')
-      expect(response.body).not_to include('invite_code')
+      expect(response.body).not_to include('invitation', 'invite_code', 'avatar-component')
     end
 
     it 'sends a signed-in visitor to the inviter instead' do
@@ -94,6 +94,7 @@ RSpec.describe 'Invites', type: :request do
       get user_path(inviter)
 
       expect(response.body).to include(%(value="http://www.example.com/signup?invite=#{inviter.invite_code}"))
+      expect(response.body).to include('id="invite-mates"')
     end
 
     it 'hides the invite link from everyone else' do
