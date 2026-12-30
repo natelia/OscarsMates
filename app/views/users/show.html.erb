@@ -82,21 +82,17 @@
           <p class="text-sm text-muted mb-0">
             Send this link to a friend. When they sign up with it, the two of you follow each other.
           </p>
-          <%# One row at every width: the field is as wide as the link (in characters) and gives way first;
-              on phones the button shrinks to its icon so the two always fit side by side %>
           <div class="flex gap-2">
             <input type="text"
                    readonly
                    value="<%= @invite_link %>"
                    style="width: <%= @invite_link.length + 2 %>ch"
-                   class="h-12 md:h-auto min-w-0 shrink px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-700 bg-slate-50"
+                   class="h-12 md:h-auto min-w-0 px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-700 bg-slate-50"
                    aria-label="Your invite link"
                    data-clipboard-target="source"
                    onfocus="this.select()">
             <button type="button"
                     class="btn-oscar btn-sm w-12 h-12 shrink-0 md:w-auto md:h-auto md:self-stretch"
-                    aria-label="Copy link"
-                    title="Copy link"
                     data-clipboard-target="button"
                     data-action="click->clipboard#copy">
               <i data-lucide="copy" class="w-4 h-4"></i>

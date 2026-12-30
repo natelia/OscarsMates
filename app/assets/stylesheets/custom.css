@@ -1252,7 +1252,6 @@ body:has(.movies-page-empty) {
   }
 }
 
-/* The Copy link button for two seconds after a copy */
 .btn-oscar.copied,
 .btn-oscar.copied:hover:not(:disabled) {
   background: var(--green-500);
