@@ -70,4 +70,18 @@ RSpec.describe Review, type: :model do
       expect(described_class.reflect_on_association(:movie).macro).to eq(:belongs_to)
     end
   end
+
+  describe 'watched_on' do
+    it 'cannot be in the future' do
+      review = build(:review, movie: movie, user: user, watched_on: 1.day.from_now)
+
+      expect(review).not_to be_valid
+      expect(review.errors[:watched_on]).to include("can't be in the future")
+    end
+
+    it 'accepts today and the past' do
+      expect(build(:review, movie: movie, user: user, watched_on: Time.current)).to be_valid
+      expect(build(:review, movie: movie, user: user, watched_on: 2.years.ago)).to be_valid
+    end
+  end
 end

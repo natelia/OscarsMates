@@ -12,6 +12,10 @@ const initPreline = () => {
     window.HSAccordion.autoInit();
   }
   if (window.HSOverlay) {
+    for (const { element } of window.$hsOverlayCollection ?? []) {
+      element.destroy();
+      element.el.classList.add(element.hiddenClass);
+    }
     window.HSOverlay.autoInit();
   }
   if (window.HSCollapse) {
@@ -36,4 +40,12 @@ document.addEventListener("turbo:render", initPreline);
 document.addEventListener("turbo:load", initPreline);
 document.addEventListener("turbo:render", initLucideIcons);
 document.addEventListener("turbo:load", initLucideIcons);
+
+document.addEventListener("turbo:frame-load", (event) => {
+  const saved = event.target.id === "rating_modal" && event.target.querySelector("[data-saved]");
+  if (saved) {
+    window.HSOverlay.close("#rating-modal");
+    Turbo.session.refresh(window.location.href);
+  }
+});
 document.addEventListener("turbo:frame-load", initLucideIcons);

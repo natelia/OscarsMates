@@ -125,6 +125,12 @@ export default class extends Controller {
 
       const isToday = dateStr === todayStr;
       const isSelected = this.selectedDate && dateStr === this.formatDate(this.selectedDate);
+      const isFuture = dateStr > todayStr;
+
+      if (isFuture) {
+        html += `<div class="date-day date-day-disabled text-center py-2 text-sm">${day}</div>`;
+        continue;
+      }
 
       let classes = "date-day text-center py-2 text-sm cursor-pointer rounded-md transition-colors";
 
@@ -156,7 +162,13 @@ export default class extends Controller {
   }
 
   nextMonth() {
-    this.currentMonth.setMonth(this.currentMonth.getMonth() + 1);
+    const next = new Date(this.currentMonth);
+    next.setMonth(next.getMonth() + 1);
+    const thisMonth = new Date();
+    thisMonth.setDate(1);
+    if (next > thisMonth) return;
+
+    this.currentMonth = next;
     this.renderCalendar();
   }
 

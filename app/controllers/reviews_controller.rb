@@ -28,10 +28,9 @@ class ReviewsController < ApplicationController
     set_watched_on_time
 
     if @review.save
-      redirect_to return_location,
-                  notice: 'Thanks for your review!'
+      after_save('Thanks for your review!')
     else
-      render :new, status: :unprocessable_content
+      render_review_form
     end
   end
 
@@ -45,11 +44,9 @@ class ReviewsController < ApplicationController
     set_watched_on_time
 
     if @review.save
-      notice_message = @review.stars.present? ? 'Review updated!' : 'Movie marked as Unwatched!'
-      redirect_to return_location,
-                  notice: notice_message
+      after_save(@review.stars.present? ? 'Review updated!' : 'Movie marked as Unwatched!')
     else
-      render :edit, status: :unprocessable_content
+      render_review_form
     end
   end
 
@@ -62,6 +59,23 @@ class ReviewsController < ApplicationController
   end
 
   private
+
+  def after_save(notice)
+    return redirect_to return_location, notice: notice unless turbo_frame_request?
+
+    # rubocop:disable-next Rails/ActionControllerFlashBeforeRender
+    flash[:notice] = notice
+    render partial: 'reviews/saved'
+  end
+
+  def render_review_form
+    unless turbo_frame_request?
+      return render(action_name == 'create' ? :new : :edit, status: :unprocessable_content)
+    end
+
+    @return_to_path = return_location
+    render partial: 'reviews/frame', status: :unprocessable_content
+  end
 
   def set_return_to_path
     @return_to_path = return_location(fallback: movie_path(@movie, year: current_year))
