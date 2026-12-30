@@ -26,10 +26,11 @@
   /* Text */
   --text-primary: #1d1c19;
   --text-secondary: #716f68;
-  --text-tertiary: #a3a29f;
+  /* The old quiet grey #a3a29f reached only 2.4:1 on the cards; WCAG AA needs 4.5:1 */
+  --text-tertiary: #716f68;
   --charcoal: #1d1c19;
   --charcoal-light: #716f68;
-  --text-muted: #a3a29f;
+  --text-muted: #716f68;
 
   /* Borders */
   --border-color: #e8e7e4;
@@ -191,7 +192,6 @@ input[type="datetime-local"]:focus,
 input[type="number"]:focus,
 select:focus,
 textarea:focus {
-  outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--oscar-gold-transparent);
   color: var(--text-primary);
@@ -269,7 +269,6 @@ input[type="radio"] {
 
 input[type="checkbox"]:focus,
 input[type="radio"]:focus {
-  outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--oscar-gold-transparent);
 }
@@ -311,7 +310,6 @@ label {
   }
 
   &:focus {
-    outline: none;
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--oscar-gold-transparent);
     color: var(--text-primary);
@@ -2017,7 +2015,6 @@ input[type="search"].search-input,
   &:focus {
     border-color: var(--text-tertiary);
     box-shadow: 0 0 0 3px var(--black-04);
-    outline: none;
   }
 
   &::placeholder {
@@ -2198,7 +2195,6 @@ input[type="search"]:-webkit-autofill:active {
   }
 
   &:focus {
-    outline: none;
     color: var(--text-primary);
   }
 }
@@ -2224,7 +2220,6 @@ input[type="search"]:-webkit-autofill:active {
   }
 
   &:focus {
-    outline: none;
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--oscar-gold-transparent);
   }
@@ -3312,7 +3307,7 @@ input[type="search"]:-webkit-autofill:active {
 .profile-section-count {
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--slate-600);
   background: var(--border-color);
   padding: 2px 8px;
   border-radius: var(--radius-full);
@@ -3982,5 +3977,40 @@ i[data-lucide] {
 
   .footer-links {
     justify-content: center;
+  }
+}
+
+/* Keyboard focus */
+/* ================== */
+:focus-visible {
+  outline: 2px solid var(--oscar-gold-dark);
+  outline-offset: 2px;
+}
+
+/* The Tailwind forms plugin and outline-none paint the outline of a focused field transparent */
+input[type]:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline-color: var(--oscar-gold-dark);
+}
+
+/* Touch screens */
+/* ============= */
+/* 44 px is the smallest touch target Apple and Google recommend */
+@media (pointer: coarse) {
+  .btn-oscar,
+  .btn-outline-oscar,
+  .btn-danger,
+  .btn-watched,
+  .btn-unwatch,
+  .btn-admin-add,
+  .toolbar-dropdown-btn,
+  .filter-option {
+    min-height: 44px;
+  }
+
+  .ranking-follow-btn {
+    min-width: 44px;
+    min-height: 44px;
   }
 }
