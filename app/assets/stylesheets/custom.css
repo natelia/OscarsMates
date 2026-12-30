@@ -2325,8 +2325,8 @@ input[type="search"]:-webkit-autofill:active {
     justify-self: initial;
   }
 
-  /* Line 2: Search expands to fill space. Its minimum of 240px is what keeps
-     the sorting wrapper on this line down to a 640 px window (300px did not). */
+  /* Line 2: Search expands to fill space; 240px (not 300px) keeps the sorting
+     wrapper on this line down to a 640 px window */
   .search-wrapper {
     flex: 1 1 240px;
     min-width: 240px;
@@ -2339,8 +2339,20 @@ input[type="search"]:-webkit-autofill:active {
     min-width: 240px;
   }
 
-  /* A long category name ends with an ellipsis instead of pushing the
-     sorting wrapper onto a line of its own */
+  /* Sorting wrapper hugs its content */
+  .toolbar-right {
+    flex: 0 0 auto;
+    min-width: 0 !important;
+    width: auto;
+    order: 2;
+    justify-self: initial;
+    justify-content: flex-start;
+  }
+}
+
+/* A long category name is cut with an ellipsis so it cannot push the sorting
+   wrapper onto a line of its own */
+@media (max-width: 1279px) {
   .toolbar-right .hs-dropdown {
     min-width: 0;
     max-width: 180px;
@@ -2355,38 +2367,16 @@ input[type="search"]:-webkit-autofill:active {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-
-  /* Sorting wrapper hugs its content */
-  .toolbar-right {
-    flex: 0 0 auto;
-    min-width: 0 !important;
-    width: auto;
-    order: 2;
-    justify-self: initial;
-    justify-content: flex-start;
-  }
 }
 
-/* From 1024 to 1279 px the one-line grid is 34 px short of its five parts:
-   the search gives up 40 px and a long category name is capped. */
+/* From 1024 to 1279 px the one-line grid is 34 px short of its five parts */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .search-form {
     min-width: 260px;
   }
 
   .toolbar-right .hs-dropdown {
-    min-width: 0;
     max-width: 200px;
-  }
-
-  .toolbar-right .toolbar-dropdown-btn {
-    max-width: 100%;
-  }
-
-  .toolbar-right .toolbar-dropdown-btn > span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 }
 
