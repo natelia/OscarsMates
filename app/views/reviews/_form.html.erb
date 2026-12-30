@@ -1,4 +1,4 @@
-<%= form_with(model: [movie, review], url: review.persisted? ? movie_review_path(movie, review, year: year) : movie_reviews_path(movie, year: year), method: review.persisted? ? :patch : :post, class: "space-y-6") do |f| %>
+<%= form_with(model: [movie, review], url: review.persisted? ? movie_review_path(movie, review, year: year) : movie_reviews_path(movie, year: year), method: review.persisted? ? :patch : :post, class: "space-y-6", data: { turbo_frame: "_top" }) do |f| %>
   <%= render "shared/errors", object: review %>
   <%= hidden_field_tag :return_to, @return_to_path if @return_to_path.present? %>
 
@@ -13,7 +13,7 @@
   <% end %>
 
   <div data-controller="star-rating">
-    <div class="flex items-center gap-4 min-w-[450px]">
+    <div class="flex items-center gap-4">
       <div class="star-rating flex flex-row-reverse justify-start gap-2" data-action="mouseleave->star-rating#starMouseLeave">
         <% Review::STARS.reverse.each do |star| %>
           <%= f.radio_button :stars, star, id: "star_#{star}_#{review.object_id}", class: "hidden", checked: (review.persisted? && review.stars == star), data: { star_rating_target: "radio" } %>

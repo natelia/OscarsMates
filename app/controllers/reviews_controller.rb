@@ -14,10 +14,12 @@ class ReviewsController < ApplicationController
 
   def new
     @review = @movie.reviews.new
+    render partial: 'reviews/frame' if turbo_frame_request?
   end
 
   def edit
     @review = find_review
+    render partial: 'reviews/frame' if turbo_frame_request?
   end
 
   def create

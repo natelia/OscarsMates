@@ -1,0 +1,23 @@
+<%= turbo_frame_tag "rating_modal" do %>
+  <div class="flex items-start gap-3 p-4 pr-12 border-b border-[var(--border-color)]">
+    <% if @movie.picture_url.present? %>
+      <%= image_tag @movie.picture_url, alt: @movie.title, class: "w-12 rounded" %>
+    <% end %>
+    <div class="min-w-0 flex-1">
+      <h2 class="text-lg font-semibold text-slate-900 leading-tight mb-0"><%= @movie.title %></h2>
+      <p class="text-sm text-muted mb-0"><%= @review.persisted? ? 'Your rating' : 'Mark as watched' %></p>
+    </div>
+  </div>
+  <div class="p-4">
+    <%= render "form", movie: @movie, review: @review, year: params[:year] %>
+    <% if @review.persisted? %>
+      <div class="mt-6 flex items-center justify-end">
+        <%= button_to "Unwatch!",
+            movie_review_path(@movie, @review, year: params[:year], return_to: @return_to_path),
+            method: :delete,
+            class: "btn-unwatch",
+            data: { turbo_confirm: "Are you sure you want to mark this as Unwatched?", turbo_frame: "_top" } %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

@@ -36,3 +36,4 @@ document.addEventListener("turbo:render", initPreline);
 document.addEventListener("turbo:load", initPreline);
 document.addEventListener("turbo:render", initLucideIcons);
 document.addEventListener("turbo:load", initLucideIcons);
+document.addEventListener("turbo:frame-load", initLucideIcons);
