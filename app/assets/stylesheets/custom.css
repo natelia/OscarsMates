@@ -26,8 +26,7 @@
   /* Text */
   --text-primary: #1d1c19;
   --text-secondary: #716f68;
-  /* Quiet text still has to pass WCAG AA (4.5:1) on the card backgrounds;
-     #a3a29f, the old value, reached only 2.4:1. */
+  /* The old quiet grey #a3a29f reached only 2.4:1 on the cards; WCAG AA needs 4.5:1 */
   --text-tertiary: #716f68;
   --charcoal: #1d1c19;
   --charcoal-light: #716f68;
@@ -3983,15 +3982,12 @@ i[data-lucide] {
 
 /* Keyboard focus */
 /* ================== */
-/* One visible ring on everything you can tab to: links, buttons, cards and
-   fields. The form fields keep their gold border and soft ring as well. */
 :focus-visible {
   outline: 2px solid var(--oscar-gold-dark);
   outline-offset: 2px;
 }
 
-/* The Tailwind forms plugin and the outline-none utility paint a transparent
-   outline over the focus style of fields; this brings the ring back. */
+/* The Tailwind forms plugin and outline-none paint the outline of a focused field transparent */
 input[type]:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
@@ -4000,8 +3996,7 @@ textarea:focus-visible {
 
 /* Touch screens */
 /* ============= */
-/* Apple and Google ask for a 44 px (48 dp) target. Only the small buttons
-   and the segmented filters were below it; fields are wide enough already. */
+/* 44 px is the smallest touch target Apple and Google recommend */
 @media (pointer: coarse) {
   .btn-oscar,
   .btn-outline-oscar,
